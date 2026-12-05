@@ -1670,9 +1670,10 @@ var ANIMAL_DATA = [{"name": "bear", "d": "M 306.0,125.0 L 300.0,119.0 L 296.0,11
   document.getElementById("agBack").addEventListener("click", function(){ restart(); });
   document.getElementById("agNext").addEventListener("click", function(){ openColl(true); });
   document.getElementById("colBack").addEventListener("click", function(){ if (cameFromAfter) show(elAfter); else restart(); });
+  /* Done always shows the goodbye. We don't try to close the tab: Chrome would close it outright
+     (before the goodbye could show) while Safari refuses, so the experience would differ by browser. */
   document.getElementById("colDone").addEventListener("click", function(){
-    try { window.close(); } catch(e){}
-    setTimeout(function(){ if (!window.closed){ show(null); document.getElementById("bye").hidden = false; uiOpen = true; document.getElementById("snd").hidden = true; } }, 250);
+    show(null); document.getElementById("bye").hidden = false; uiOpen = true; document.getElementById("snd").hidden = true;
   });
   document.getElementById("byeAgain").addEventListener("click", function(){ document.getElementById("bye").hidden = true; restart(); });
   window.addEventListener("resize", function(){ if (elColl && !elColl.hidden) requestAnimationFrame(drawThumbs); });
