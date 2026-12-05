@@ -1,0 +1,1831 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Cloud Breathing · test build</title><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Clouds"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{ --ground:#05070f; --ink:#f4f1ea; color-scheme:dark }
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;overflow:hidden;
+  display:flex;justify-content:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+[hidden]{display:none!important}
+.screen{position:relative;height:100%;width:100%;max-width:520px;overflow:hidden}
+canvas{display:block}
+#sky{width:100%;height:100%;touch-action:none;outline:none}
+button{-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.serif{font-family:"EB Garamond",Georgia,"Times New Roman",serif}
+
+.ui{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;color:var(--ink)}
+#after,#bye{background:linear-gradient(180deg,#141d3d 0%,#2c3c6c 58%,#7d6476 100%);padding:env(safe-area-inset-top,0) 0 calc(env(safe-area-inset-bottom,0px) + 26px)}
+.bye-s{margin:6px 32px 0;text-align:center;font-size:14px;line-height:1.5;color:rgba(244,241,234,.75)}
+.ag-mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;min-height:0}
+.ag-title{font-family:"EB Garamond",Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;font-size:42px;margin:0;line-height:1.1}
+.ag-sub{margin:0;font-size:15px;color:rgba(244,241,234,.8);opacity:0;transition:opacity .5s}
+.ag-sub.on{opacity:1}
+#agNum{display:inline-block;font-weight:600;color:#fff;font-size:1.25em;margin-right:2px}
+#agNum.pop{animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(1.5);opacity:.25}100%{transform:scale(1);opacity:1}}
+#agWalk{width:100%;height:230px;margin-top:26px}
+.navrow{display:flex;justify-content:space-between;padding:0 28px}
+.nav{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:rgba(244,241,234,.85)}
+.circ{width:58px;height:58px;border-radius:50%;border:1.5px solid rgba(244,241,234,.75);background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.circ.solid{background:var(--ink);color:#141d3d;border-color:var(--ink)}
+.circ svg{width:22px;height:22px}
+
+#coll{background:linear-gradient(180deg,#0d1226,#151b36 60%,#1d2242)}
+.ctopbar{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 6px}
+.ctopbar button{font:inherit;font-size:16px;color:var(--ink);background:none;border:0;padding:8px 6px;cursor:pointer}
+.ctopbar .strong{font-weight:600}
+.cscroll{flex:1;overflow-y:auto;padding:4px 16px calc(env(safe-area-inset-bottom,0px) + 26px);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.calm{display:flex;align-items:center;gap:16px;border:1px solid rgba(244,241,234,.18);border-radius:16px;padding:14px;background:rgba(244,241,234,.04)}
+.calm canvas{width:100px;height:100px;flex:none}
+.eyebrow{margin:0;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(244,241,234,.6)}
+.calm-n{margin:4px 0 2px;font-family:"EB Garamond",Georgia,"Times New Roman",serif;font-style:italic;font-size:25px}
+.calm-s{margin:0;font-size:12px;color:rgba(244,241,234,.6)}
+.ch{font-family:"EB Garamond",Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;font-size:27px;margin:22px 2px 10px}
+.reg{border:1px solid rgba(244,241,234,.18);border-radius:16px;padding:12px;margin-bottom:10px;background:rgba(244,241,234,.02)}
+.reg.locked{opacity:.45}
+.rtop{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 10px}
+.rtop h3{margin:0;font-size:15px;font-weight:600}
+.rtop span{font-size:12px;color:rgba(244,241,234,.65)}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.cell{aspect-ratio:1/1;border-radius:10px;border:1px solid rgba(244,241,234,.12);background:rgba(244,241,234,.03);padding:0;display:block;position:relative;width:100%;min-width:0}
+.cell.traced{border-color:rgba(255,236,206,.55);background:rgba(255,236,206,.07);cursor:pointer}
+.cell canvas{position:absolute;inset:0;width:100%;height:100%}
+.fine{font-size:11px;color:rgba(244,241,234,.5);margin:10px 2px 0;line-height:1.45}
+
+#card{z-index:4;background:rgba(5,7,15,.62);align-items:center;justify-content:center;padding:16px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.cardbox{position:relative;width:100%;max-width:380px;border-radius:22px;background:linear-gradient(180deg,#161c3b,#252c55);border:1px solid rgba(244,241,234,.2);padding:16px 16px 18px;display:flex;flex-direction:column;gap:4px}
+.x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(244,241,234,.4);background:rgba(13,18,38,.4);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;z-index:1;padding:0}
+#cardC{width:100%;height:250px}
+.cname{margin:0;font-family:"EB Garamond",Georgia,"Times New Roman",serif;font-style:italic;font-size:30px;line-height:1.1}
+.cmeta{margin:0;font-size:12px;color:rgba(244,241,234,.65)}
+.cbtns{display:flex;gap:10px;margin-top:14px}
+.cbtns button{flex:1;font:inherit;font-size:15px;border-radius:999px;padding:12px 10px;cursor:pointer}
+.cbtns button:disabled{opacity:.35;cursor:default}
+.ghost{background:none;border:1.5px solid rgba(244,241,234,.75);color:var(--ink)}
+.cbtns .solid{background:var(--ink);border:1.5px solid var(--ink);color:#141d3d}
+.cstat{margin:8px 0 0;font-size:12px;color:rgba(244,241,234,.75);min-height:1.3em}
+.cnote{font-size:11px;color:rgba(244,241,234,.5);margin:0;line-height:1.4}
+.cprev{position:absolute;inset:0;border-radius:22px;background:#161c3b;padding:16px;display:flex;flex-direction:column;gap:8px;z-index:2}
+.cprev-t{margin:0;font-family:"EB Garamond",Georgia,"Times New Roman",serif;font-style:italic;font-size:24px}
+.cprev img{width:100%;flex:1;min-height:0;object-fit:contain;border-radius:12px;background:#151b38;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.cprev-h{margin:0;font-size:12px;color:rgba(244,241,234,.7);line-height:1.4}
+.cbtns a.dl{flex:1;text-align:center;text-decoration:none;border-radius:999px;padding:12px 10px;font-size:15px}
+.snd{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:5;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,14,30,.25);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.snd svg{width:20px;height:20px}
+#coll ~ .snd, .snd{opacity:.85}
+</style>
+</head><body>
+<div class="screen">
+  <button type="button" class="snd" id="snd" aria-label="Turn music off" aria-pressed="true"></button>
+  <canvas id="sky" tabindex="0" aria-label="Cloud tracing. Hold and trace the edge of each cloud. Hold the space bar to breathe through a shape without tracing."></canvas>
+
+  <div class="ui" id="after" hidden role="dialog" aria-labelledby="agTitle">
+    <div class="ag-mid">
+      <h2 class="ag-title" id="agTitle">Great job</h2>
+      <p class="ag-sub" id="agSub"><span id="agNum">0</span><span id="agWord"> animals today</span></p>
+      <canvas id="agWalk" role="img" aria-label="Today's animals walking by"></canvas>
+    </div>
+    <div class="navrow">
+      <div class="nav"><button type="button" class="circ" id="agBack" aria-label="Back to the sky"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><span>Back</span></div>
+      <div class="nav"><button type="button" class="circ solid" id="agNext" aria-label="See your collection"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><span>Next</span></div>
+    </div>
+  </div>
+
+  <div class="ui" id="coll" hidden role="dialog" aria-label="Your collection">
+    <div class="ctopbar"><button type="button" id="colBack">‹ Back</button><button type="button" id="colDone" class="strong">Done</button></div>
+    <div class="cscroll">
+      <div class="calm">
+        <canvas id="rings" role="img" aria-label="Calm circle, one ring for each session"></canvas>
+        <div><p class="eyebrow">Your calm</p><p class="calm-n" id="calmN">No rings yet</p><p class="calm-s" id="calmS">One ring per session</p></div>
+      </div>
+      <h2 class="ch">Collections</h2>
+      <div id="regions"></div>
+      <p class="fine">Traced animals are solid; tap one to open it. Regions open in order: Americas, Asia, Africa, Australia, Rare, Fantasy.</p>
+      <p class="fine">Test build. Not for distribution. © 2026 Sunny Lee</p>
+    </div>
+  </div>
+
+  <div class="ui" id="bye" hidden role="dialog" aria-labelledby="byeT">
+    <div class="ag-mid">
+      <h2 class="ag-title" id="byeT" style="text-align:center">Until next time,<br>breathe easy.</h2>
+    </div>
+    <div class="navrow" style="justify-content:center"><div class="nav"><button type="button" class="circ" id="byeAgain" aria-label="Start a new session"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button><span>New session</span></div></div>
+  </div>
+
+  <div class="ui" id="card" hidden role="dialog" aria-labelledby="cName">
+    <div class="cardbox">
+      <button type="button" class="x" id="cardX" aria-label="Close">×</button>
+      <canvas id="cardC" role="img" aria-label="The animal drawing itself, then walking out and back in"></canvas>
+      <p class="cname" id="cName">Bear</p>
+      <p class="cmeta" id="cMeta">Americas · traced</p>
+      <div class="cbtns"><button type="button" class="ghost" id="cSave">Save to Photos</button><button type="button" class="solid" id="cShare">Share GIF</button></div>
+      <p class="cstat" id="cStat" aria-live="polite"></p>
+      <div class="cprev" id="cPrev" hidden>
+        <p class="cprev-t" id="cPrevT">Your picture</p>
+        <img id="cImg" alt="The picture to save">
+        <p class="cprev-h" id="cWhy"></p>
+        <p class="cprev-h">On a phone, press and hold the picture, then choose Save to Photos. On a computer, use Download.</p>
+        <div class="cbtns"><a class="ghost dl" id="cDl" href="#" download>Download</a><button type="button" class="solid" id="cAgain" hidden>Share</button><button type="button" class="ghost" id="cPrevX">Done</button></div>
+      </div>
+      <p class="cnote">Saving and sharing are coming soon.</p>
+    </div>
+  </div>
+</div>
+
+<!-- the engine expects these reviewer controls; they stay hidden and locked: clear depth, 32 px tolerance, 6 s floor -->
+<div hidden>
+  <p id="readout"></p>
+  <input type="range" id="rngStrength" min="0.4" max="2.2" step="0.1" value="1"><output id="outStrength"></output>
+  <input type="range" id="rngTrace" min="3" max="20" step="1" value="6"><output id="outTrace"></output>
+  <input type="range" id="rngTol" min="18" max="70" step="2" value="32"><output id="outTol"></output>
+  <button type="button" id="btnRestart"></button><button type="button" id="btnSkip"></button><button type="button" id="btnDawn"></button>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><path id="probe" d=""/></svg>
+
+<script>
+var ANIMAL_DATA = [{"name": "bear", "d": "M 306.0,125.0 L 300.0,119.0 L 296.0,117.0 L 284.0,116.0 L 274.0,121.0 L 269.0,128.0 L 265.0,131.0 L 250.0,131.0 L 239.0,134.0 L 235.0,131.0 L 227.0,128.0 L 217.0,128.0 L 207.0,132.0 L 199.0,140.0 L 195.0,148.0 L 194.0,157.0 L 180.0,168.0 L 175.0,168.0 L 159.0,164.0 L 149.0,164.0 L 148.0,163.0 L 129.0,163.0 L 108.0,167.0 L 85.0,177.0 L 69.0,189.0 L 61.0,198.0 L 54.0,202.0 L 45.0,212.0 L 42.0,218.0 L 39.0,229.0 L 40.0,237.0 L 44.0,241.0 L 43.0,253.0 L 42.0,254.0 L 42.0,264.0 L 43.0,265.0 L 43.0,275.0 L 44.0,276.0 L 45.0,287.0 L 39.0,305.0 L 31.0,321.0 L 27.0,335.0 L 27.0,355.0 L 31.0,368.0 L 36.0,373.0 L 40.0,375.0 L 50.0,377.0 L 76.0,377.0 L 85.0,375.0 L 92.0,368.0 L 91.0,359.0 L 85.0,352.0 L 85.0,349.0 L 90.0,344.0 L 93.0,343.0 L 97.0,346.0 L 100.0,357.0 L 104.0,365.0 L 112.0,371.0 L 122.0,373.0 L 143.0,373.0 L 157.0,370.0 L 161.0,367.0 L 163.0,359.0 L 159.0,351.0 L 150.0,345.0 L 150.0,343.0 L 156.0,330.0 L 157.0,325.0 L 161.0,322.0 L 166.0,326.0 L 171.0,344.0 L 182.0,368.0 L 186.0,373.0 L 191.0,376.0 L 204.0,377.0 L 205.0,378.0 L 217.0,378.0 L 218.0,377.0 L 232.0,376.0 L 239.0,373.0 L 242.0,369.0 L 242.0,367.0 L 246.0,364.0 L 250.0,367.0 L 258.0,370.0 L 281.0,369.0 L 294.0,364.0 L 300.0,357.0 L 300.0,349.0 L 294.0,342.0 L 285.0,337.0 L 279.0,326.0 L 265.0,291.0 L 262.0,277.0 L 262.0,271.0 L 276.0,251.0 L 302.0,245.0 L 323.0,235.0 L 335.0,223.0 L 341.0,208.0 L 341.0,199.0 L 339.0,194.0 L 334.0,190.0 L 330.0,189.0 L 322.0,184.0 L 319.0,169.0 L 315.0,161.0 L 307.0,151.0 L 307.0,147.0 L 309.0,143.0 L 309.0,131.0 Z", "box": [27, 116, 315, 263], "img": [21, 110, 327, 275], "move": {"type": "walk", "w": 4.4, "leg": 0.035, "bob": 0.012, "sway": 0.025, "v": 0.24, "nod": 0.008}, "inner": "", "limbs": [{"kind": "leg", "poly": [[-0.4841, 0.1921], [-0.5032, 0.2238], [-0.5159, 0.2683], [-0.5159, 0.3508], [-0.5032, 0.3889], [-0.481, 0.4111], [-0.4333, 0.427], [-0.3381, 0.427], [-0.3063, 0.4175], [-0.2778, 0.3889], [-0.281, 0.3476], [-0.2968, 0.3286], [-0.2778, 0.3095], [-0.2778, 0.1984], [-0.2937, 0.1889]], "pivot": [-0.3952, 0.2302], "i": 0, "of": 4}, {"kind": "leg", "poly": [[-0.3063, 0.1984], [-0.3063, 0.3095], [-0.2905, 0.3254], [-0.2841, 0.3571], [-0.2619, 0.3889], [-0.2397, 0.4048], [-0.2048, 0.4143], [-0.1254, 0.4143], [-0.0778, 0.4016], [-0.0587, 0.3857], [-0.0524, 0.3476], [-0.0651, 0.3222], [-0.0905, 0.3032], [-0.0746, 0.2619], [-0.0524, 0.2492], [-0.0524, 0.1984], [-0.0587, 0.1921], [-0.2905, 0.1889]], "pivot": [-0.1778, 0.2302], "i": 1, "of": 4}, {"kind": "leg", "poly": [[-0.0746, 0.1984], [-0.0746, 0.2587], [-0.0587, 0.3159], [-0.0238, 0.3889], [-0.0016, 0.4143], [0.0206, 0.4238], [0.0651, 0.4302], [0.154, 0.4238], [0.1825, 0.4111], [0.2079, 0.3794], [0.2079, 0.1984], [0.2016, 0.1921], [-0.0587, 0.1889]], "pivot": [0.0683, 0.2302], "i": 2, "of": 4}, {"kind": "leg", "poly": [[0.1857, 0.1921], [0.1794, 0.1984], [0.1794, 0.3762], [0.1984, 0.3921], [0.2302, 0.4048], [0.3095, 0.4016], [0.3571, 0.3825], [0.3825, 0.354], [0.3825, 0.3159], [0.354, 0.2841], [0.3286, 0.2683], [0.3, 0.2016], [0.281, 0.1889]], "pivot": [0.2825, 0.2302], "i": 3, "of": 4}], "spots": []}, {"name": "hummingbird", "d": "M 1230.0,466.0 L 1218.0,466.0 L 1217.0,467.0 L 1173.0,474.0 L 1159.0,464.0 L 1150.0,460.0 L 1139.0,459.0 L 1138.0,458.0 L 1127.0,459.0 L 1112.0,466.0 L 1102.0,478.0 L 1099.0,489.0 L 1094.0,492.0 L 1089.0,488.0 L 1086.0,482.0 L 1072.0,464.0 L 1056.0,448.0 L 1043.0,438.0 L 1032.0,433.0 L 1028.0,433.0 L 1024.0,437.0 L 1024.0,447.0 L 1026.0,450.0 L 1026.0,455.0 L 1021.0,459.0 L 1011.0,455.0 L 990.0,450.0 L 978.0,449.0 L 970.0,451.0 L 967.0,454.0 L 968.0,464.0 L 979.0,477.0 L 989.0,484.0 L 989.0,486.0 L 986.0,490.0 L 986.0,495.0 L 989.0,501.0 L 995.0,507.0 L 1005.0,513.0 L 1004.0,521.0 L 1006.0,525.0 L 1019.0,534.0 L 1019.0,541.0 L 1024.0,546.0 L 1028.0,548.0 L 1031.0,548.0 L 1037.0,552.0 L 1037.0,555.0 L 1043.0,561.0 L 1043.0,564.0 L 1035.0,573.0 L 1015.0,586.0 L 983.0,612.0 L 972.0,625.0 L 969.0,631.0 L 969.0,637.0 L 973.0,641.0 L 983.0,641.0 L 984.0,640.0 L 988.0,643.0 L 986.0,654.0 L 987.0,657.0 L 992.0,661.0 L 1001.0,660.0 L 1012.0,653.0 L 1016.0,656.0 L 1017.0,661.0 L 1021.0,664.0 L 1027.0,664.0 L 1031.0,662.0 L 1040.0,653.0 L 1048.0,641.0 L 1066.0,604.0 L 1069.0,601.0 L 1076.0,599.0 L 1088.0,598.0 L 1106.0,592.0 L 1122.0,582.0 L 1132.0,572.0 L 1144.0,551.0 L 1152.0,525.0 L 1156.0,517.0 L 1173.0,492.0 L 1179.0,486.0 L 1228.0,471.0 L 1231.0,468.0 Z", "box": [967, 433, 265, 232], "img": [961, 427, 277, 244], "move": {"type": "hover", "wing": [0.0, 0.52, 0.0, 0.55]}, "inner": "", "limbs": [{"kind": "wing", "poly": [[-0.5189, -0.366], [-0.5151, -0.3132], [-0.4849, -0.2755], [-0.4434, -0.2415], [-0.4472, -0.1925], [-0.4396, -0.1774], [-0.3792, -0.1245], [-0.3755, -0.0868], [-0.3226, -0.0453], [-0.3226, -0.0226], [-0.2962, 0.0038], [-0.2358, 0.0302], [0.0132, 0.0302], [0.0321, 0.0189], [0.0321, -0.2792], [0.0132, -0.2906], [-0.0094, -0.2755], [-0.0208, -0.2377], [-0.0774, -0.3208], [-0.1604, -0.4038], [-0.2019, -0.434], [-0.2509, -0.4566], [-0.2811, -0.4528], [-0.3038, -0.4302], [-0.3, -0.3623], [-0.4358, -0.3962], [-0.4623, -0.3962], [-0.5, -0.3849]], "pivot": [0.0, -0.035]}, {"kind": "tail", "poly": [[-0.0736, 0.0717], [-0.2509, 0.0717], [-0.3264, 0.1208], [-0.4396, 0.2151], [-0.4396, 0.4189], [-0.4057, 0.4415], [-0.3717, 0.4377], [-0.334, 0.4189], [-0.3189, 0.4415], [-0.2962, 0.4528], [-0.2509, 0.4453], [-0.2019, 0.3962], [-0.1792, 0.3623], [-0.1075, 0.2151], [-0.066, 0.1962], [-0.066, 0.0792]], "pivot": [-0.08, 0.1051]}], "spots": []}, {"name":"whale","d":"M 378.5,6.0 L 375.5,6.2 L 373.5,10.8 L 371.3,13.2 L 364.0,16.8 L 361.3,19.0 L 357.0,26.0 L 352.0,23.2 L 346.5,21.8 L 334.7,22.5 L 325.5,19.2 L 323.3,19.5 L 322.5,20.8 L 323.7,29.2 L 327.0,35.2 L 333.3,42.5 L 340.0,47.2 L 344.5,49.2 L 357.5,51.8 L 365.0,67.2 L 371.7,77.5 L 378.0,85.0 L 385.3,92.2 L 394.0,99.2 L 410.5,108.2 L 406.3,115.5 L 406.3,118.2 L 408.3,121.0 L 412.5,122.8 L 423.7,123.2 L 428.7,122.2 L 436.7,119.5 L 445.3,114.2 L 464.3,118.2 L 479.0,119.8 L 497.3,119.2 L 518.5,114.8 L 539.5,106.0 L 550.5,98.8 L 558.7,91.2 L 563.0,86.0 L 567.5,78.5 L 569.3,73.5 L 570.0,65.5 L 569.3,60.2 L 567.3,55.2 L 563.0,49.5 L 552.5,41.2 L 542.7,36.8 L 532.7,33.8 L 521.7,32.0 L 511.3,31.8 L 495.3,33.8 L 472.5,40.5 L 432.3,56.2 L 417.3,59.5 L 407.7,59.5 L 397.5,57.5 L 388.5,54.2 L 381.5,50.0 L 374.5,43.8 L 375.3,42.0 L 379.5,39.2 L 384.0,34.2 L 387.5,26.2 L 387.5,19.2 L 386.5,15.5 L 383.0,9.8 Z","box":[322.5,6.0,247.5,117.2],"img":[322.5,6.0,247.5,117.2],"move":{"type":"walk","w":4,"leg":0.03,"bob":0.01,"sway":0.01,"v":0.2,"nod":0.01},"inner":"","limbs":[],"spots":[]}, {"name":"horse","d":"M 510.0,134.5 L 508.0,135.8 L 505.5,141.2 L 495.5,138.2 L 488.0,138.2 L 480.5,140.2 L 471.2,145.0 L 465.0,146.8 L 459.8,146.2 L 454.0,143.5 L 452.5,143.8 L 452.0,145.2 L 454.0,149.0 L 457.2,152.2 L 462.2,155.2 L 458.0,157.5 L 452.5,159.0 L 448.2,159.0 L 441.0,156.2 L 439.0,156.5 L 438.8,158.5 L 440.8,161.2 L 447.8,166.8 L 444.8,167.8 L 436.8,168.2 L 436.2,169.5 L 438.8,172.2 L 438.5,173.0 L 426.5,171.0 L 420.2,171.0 L 413.5,172.2 L 404.8,175.8 L 397.8,169.0 L 392.2,165.8 L 384.8,163.0 L 374.0,162.0 L 364.2,164.5 L 358.2,167.5 L 352.5,172.0 L 348.2,176.5 L 342.2,185.0 L 336.8,189.5 L 329.8,191.5 L 325.5,190.5 L 321.5,188.2 L 320.0,188.5 L 319.8,190.5 L 322.5,193.2 L 328.2,195.8 L 334.2,195.5 L 342.0,191.5 L 342.2,192.0 L 336.8,198.2 L 331.0,202.0 L 327.8,203.0 L 317.8,202.0 L 316.8,203.5 L 324.2,211.2 L 333.0,215.8 L 343.0,216.8 L 352.8,214.0 L 357.2,213.8 L 366.2,210.0 L 372.5,204.5 L 380.2,190.0 L 384.0,185.5 L 390.5,182.0 L 397.5,182.2 L 398.0,183.2 L 395.5,186.0 L 392.2,194.2 L 391.0,208.8 L 389.8,210.5 L 383.0,213.8 L 381.5,215.2 L 377.0,228.8 L 370.2,240.8 L 369.5,247.8 L 371.0,250.0 L 377.8,251.2 L 386.0,250.2 L 387.5,248.0 L 386.5,241.8 L 394.8,228.2 L 396.2,227.0 L 409.0,224.2 L 410.0,229.0 L 424.5,243.8 L 426.2,247.8 L 428.0,249.5 L 432.5,251.0 L 442.8,250.2 L 444.8,248.0 L 444.8,244.8 L 443.8,242.8 L 437.0,236.5 L 428.8,225.8 L 436.0,216.0 L 444.8,219.0 L 453.5,220.5 L 463.8,220.2 L 475.5,217.8 L 483.0,221.0 L 489.5,227.8 L 489.5,228.8 L 485.0,232.2 L 480.8,237.5 L 480.0,243.8 L 482.2,247.0 L 485.5,247.8 L 491.8,245.2 L 503.0,234.0 L 507.2,238.2 L 509.5,244.2 L 512.5,247.5 L 516.0,249.0 L 520.8,249.2 L 524.8,247.8 L 525.8,246.5 L 526.0,242.5 L 511.8,217.2 L 497.5,205.2 L 499.5,201.5 L 503.5,188.8 L 509.8,179.5 L 520.2,181.5 L 526.5,186.2 L 529.5,187.5 L 535.0,187.8 L 539.8,186.0 L 543.5,182.5 L 545.5,178.2 L 545.5,173.2 L 543.5,169.5 L 535.0,160.8 L 531.0,151.8 L 524.5,146.5 L 524.2,142.8 L 522.5,137.8 L 520.5,136.0 L 518.8,136.0 L 515.5,139.5 L 512.0,135.2 Z","box":[316.8,134.5,228.7,116.7],"img":[316.8,134.5,228.7,116.7],"move":{"type":"walk","w":4,"leg":0.03,"bob":0.01,"sway":0.01,"v":0.2,"nod":0.01},"inner":"","limbs":[],"spots":[]}, {"name":"seal","d":"M 518.2,263.8 L 510.8,263.8 L 505.5,264.8 L 493.5,269.8 L 474.0,285.2 L 464.2,291.2 L 453.5,294.0 L 441.2,294.5 L 427.8,296.2 L 408.8,302.0 L 392.0,310.8 L 370.8,326.8 L 361.0,322.5 L 350.8,319.8 L 342.8,319.2 L 335.5,321.0 L 332.8,322.5 L 330.5,325.2 L 330.5,328.0 L 332.0,331.2 L 322.5,335.5 L 320.0,338.5 L 319.2,342.5 L 321.0,345.5 L 326.5,348.2 L 341.5,350.5 L 370.5,347.5 L 400.8,351.8 L 421.2,352.2 L 442.5,351.0 L 445.5,353.2 L 448.8,354.0 L 464.5,354.5 L 473.8,353.0 L 481.2,349.8 L 506.8,350.5 L 519.5,350.0 L 522.0,347.8 L 521.8,345.2 L 513.8,336.8 L 523.8,326.2 L 534.8,309.0 L 542.5,304.2 L 547.2,299.0 L 550.0,293.5 L 549.5,284.2 L 546.8,280.2 L 541.0,278.2 L 535.5,271.2 L 527.2,266.2 Z","box":[319.2,263.8,230.8,90.7],"img":[319.2,263.8,230.8,90.7],"move":{"type":"walk","w":4,"leg":0.03,"bob":0.01,"sway":0.01,"v":0.2,"nod":0.01},"inner":"","limbs":[],"spots":[]}, {"name":"fox","d":"M 504.0,365.2 L 501.5,367.5 L 499.8,375.0 L 487.2,367.2 L 484.0,367.2 L 482.5,370.2 L 482.5,377.5 L 485.0,389.5 L 476.5,395.8 L 467.5,399.5 L 460.5,400.8 L 454.8,400.8 L 437.0,397.8 L 423.8,397.2 L 417.8,398.5 L 410.0,401.8 L 398.8,393.2 L 385.2,386.5 L 372.5,383.2 L 359.8,383.2 L 349.8,385.5 L 337.0,391.5 L 330.0,396.8 L 311.5,414.5 L 304.5,417.8 L 299.2,418.2 L 298.2,420.2 L 301.2,425.5 L 306.5,431.0 L 316.8,437.5 L 325.2,440.5 L 331.8,441.8 L 343.2,441.8 L 352.0,440.2 L 362.2,436.8 L 373.5,430.2 L 386.0,420.5 L 395.5,417.2 L 396.0,418.8 L 393.2,425.0 L 391.2,427.0 L 382.8,429.8 L 380.2,432.0 L 375.8,440.8 L 370.2,448.5 L 368.8,452.2 L 368.8,456.2 L 370.2,458.2 L 374.2,459.8 L 381.5,459.8 L 384.5,458.2 L 386.2,455.8 L 386.8,452.0 L 394.5,444.8 L 407.8,443.5 L 409.0,444.2 L 409.5,447.2 L 414.2,455.5 L 417.0,458.0 L 422.2,459.5 L 431.0,458.5 L 432.8,457.2 L 433.0,453.8 L 428.0,448.5 L 427.5,446.8 L 437.8,436.2 L 451.2,439.8 L 462.2,440.8 L 463.0,441.5 L 462.8,451.2 L 464.2,456.5 L 467.8,459.0 L 478.2,459.8 L 481.8,457.2 L 482.0,454.0 L 479.5,449.0 L 483.0,441.0 L 484.2,440.0 L 490.8,442.8 L 495.8,446.5 L 499.0,450.0 L 502.0,455.5 L 504.2,457.5 L 508.8,458.8 L 514.2,458.8 L 518.8,456.5 L 519.2,452.2 L 512.5,444.0 L 501.8,426.5 L 501.8,424.8 L 507.2,419.0 L 526.5,417.2 L 536.0,413.8 L 542.2,407.2 L 543.5,402.2 L 542.0,400.2 L 534.5,398.0 L 530.2,395.2 L 525.8,388.5 L 518.5,382.8 L 516.2,377.5 L 511.8,371.0 L 507.0,366.2 Z","box":[298.2,365.2,245.3,94.6],"img":[298.2,365.2,245.3,94.6],"move":{"type":"walk","w":4,"leg":0.03,"bob":0.01,"sway":0.01,"v":0.2,"nod":0.01},"inner":"","limbs":[],"spots":[]}, {"name":"rabbit","d":"M 900.5,468.0 L 897.8,468.5 L 895.8,470.0 L 896.2,475.5 L 886.2,475.5 L 879.8,477.2 L 878.5,479.0 L 879.2,483.0 L 885.0,489.2 L 895.2,496.0 L 907.0,501.5 L 921.2,506.5 L 920.8,507.2 L 912.5,508.0 L 895.0,503.8 L 883.5,502.0 L 871.5,503.0 L 860.0,507.2 L 855.2,501.8 L 852.2,500.0 L 847.2,498.8 L 840.5,499.8 L 836.5,502.2 L 832.8,506.2 L 830.8,511.5 L 831.5,518.5 L 833.2,521.8 L 837.8,526.5 L 834.2,528.8 L 826.5,528.0 L 822.5,529.2 L 808.8,539.0 L 797.2,543.5 L 791.8,549.0 L 790.0,553.0 L 790.0,556.8 L 793.8,560.2 L 801.2,560.8 L 810.0,558.0 L 820.8,552.2 L 830.2,549.5 L 847.5,552.0 L 859.0,551.5 L 873.2,546.5 L 882.8,541.0 L 907.8,548.8 L 917.8,550.5 L 927.8,550.5 L 936.0,548.8 L 944.5,550.8 L 956.8,551.2 L 969.5,557.5 L 977.2,559.5 L 984.5,558.2 L 986.2,556.8 L 987.0,553.2 L 985.5,550.0 L 981.8,546.2 L 968.5,538.2 L 954.5,532.5 L 955.5,531.5 L 962.2,530.2 L 969.0,527.2 L 973.2,524.2 L 977.2,519.0 L 978.0,516.2 L 977.2,512.0 L 972.5,507.8 L 969.8,503.2 L 966.8,500.2 L 959.0,495.5 L 952.0,493.2 L 946.5,492.5 L 936.8,483.0 L 922.2,473.8 L 909.2,469.0 Z","box":[790.0,468.0,197.0,92.8],"img":[790.0,468.0,197.0,92.8],"move":{"type":"walk","w":4,"leg":0.03,"bob":0.01,"sway":0.01,"v":0.2,"nod":0.01},"inner":"","limbs":[],"spots":[]}, {"name":"hedgehog","d":"M 421.0,582.8 L 420.0,584.5 L 422.8,588.8 L 422.5,589.8 L 407.5,586.8 L 397.0,586.8 L 396.0,587.5 L 396.0,589.5 L 400.2,593.2 L 400.0,594.0 L 385.2,595.5 L 376.8,597.2 L 375.8,598.5 L 376.0,600.0 L 382.2,604.0 L 370.5,607.0 L 358.2,611.8 L 357.8,613.2 L 358.5,614.5 L 368.0,618.0 L 357.2,623.5 L 347.5,630.0 L 347.2,631.2 L 348.2,632.5 L 358.0,634.2 L 348.5,642.2 L 342.8,648.5 L 342.5,649.8 L 343.5,651.0 L 352.8,649.8 L 358.0,650.0 L 352.0,659.5 L 353.0,661.8 L 370.5,657.8 L 368.2,665.0 L 368.2,667.8 L 369.2,669.2 L 371.5,670.2 L 376.0,670.0 L 380.2,668.5 L 388.2,663.0 L 389.5,663.2 L 390.8,666.5 L 393.2,669.0 L 398.5,669.8 L 401.8,668.2 L 407.8,661.8 L 428.4,662.3 L 431.6,662.6 L 431.6,666.3 L 432.9,669.1 L 435.6,670.4 L 439.7,670.4 L 442.6,669.1 L 443.3,666.3 L 442.6,662.6 L 447.8,661.5 L 451.0,661.2 L 451.4,666.3 L 453.0,669.1 L 455.9,670.4 L 460.4,670.6 L 463.7,669.1 L 464.8,666.3 L 464.0,661.0 L 465.8,657.8 L 483.8,653.2 L 494.0,648.2 L 501.5,641.2 L 504.2,636.2 L 504.5,633.5 L 502.8,630.8 L 495.8,629.2 L 492.0,627.2 L 489.8,624.8 L 479.8,607.2 L 477.0,606.2 L 475.0,608.0 L 466.2,597.0 L 463.8,597.0 L 463.2,600.0 L 462.2,600.5 L 455.5,593.5 L 446.8,586.8 L 444.5,587.0 L 444.5,592.2 L 443.8,592.8 L 432.0,586.0 Z","box":[342.5,582.8,162.0,87.8],"img":[342.5,582.8,162.0,87.8],"move":{"type":"walk","w":4,"leg":0.03,"bob":0.01,"sway":0.01,"v":0.2,"nod":0.01},"inner":"","limbs":[],"spots":[]}, {"name":"snail","d":"M 405.5,689.2 L 394.5,691.2 L 386.2,694.5 L 377.0,700.5 L 370.0,707.2 L 365.0,715.5 L 362.8,723.5 L 362.5,731.2 L 364.5,738.2 L 370.0,746.5 L 353.5,752.0 L 339.8,759.2 L 337.5,761.0 L 337.2,762.5 L 338.5,764.2 L 341.5,765.5 L 352.5,767.5 L 418.8,768.5 L 452.5,765.8 L 466.0,763.5 L 477.2,760.5 L 488.2,755.2 L 494.8,748.8 L 496.8,744.5 L 497.5,738.2 L 496.5,734.0 L 491.8,727.5 L 491.8,725.8 L 502.8,712.5 L 505.0,711.0 L 507.5,711.5 L 510.2,710.5 L 512.2,708.0 L 512.5,705.5 L 510.0,702.2 L 505.2,702.8 L 503.5,704.2 L 502.8,707.5 L 494.0,715.8 L 488.0,723.8 L 480.8,722.2 L 480.0,721.5 L 480.8,717.0 L 484.2,706.8 L 485.8,704.0 L 489.5,702.0 L 491.8,699.0 L 491.8,696.5 L 489.8,694.0 L 485.5,693.5 L 482.5,696.0 L 482.5,701.5 L 479.2,708.5 L 475.8,721.5 L 467.5,725.2 L 458.5,732.5 L 449.8,735.2 L 449.0,734.8 L 449.2,723.8 L 446.8,714.0 L 442.8,706.8 L 434.5,698.0 L 425.2,692.5 L 418.2,690.2 Z","box":[337.2,689.2,175.3,79.3],"img":[337.2,689.2,175.3,79.3],"move":{"type":"walk","w":4,"leg":0.03,"bob":0.01,"sway":0.01,"v":0.2,"nod":0.01},"inner":"","limbs":[],"spots":[]}, {"name":"bee","d":"M 413.5,788.0 L 399.0,788.0 L 398.2,790.5 L 399.0,797.2 L 385.5,795.8 L 378.0,796.2 L 371.0,798.2 L 368.2,799.8 L 366.5,802.0 L 367.2,805.2 L 370.8,811.0 L 382.0,822.5 L 395.8,830.8 L 410.0,835.5 L 401.0,840.8 L 396.2,845.0 L 390.2,851.8 L 386.8,857.8 L 380.2,863.5 L 380.2,865.2 L 394.2,869.5 L 401.0,870.5 L 412.2,870.0 L 426.8,865.5 L 426.8,866.8 L 421.0,875.8 L 415.2,882.2 L 415.0,883.5 L 416.0,884.5 L 421.5,882.0 L 431.0,873.2 L 437.8,862.0 L 440.5,860.2 L 443.0,857.0 L 446.2,857.8 L 450.0,856.2 L 451.2,856.8 L 454.0,869.5 L 456.0,870.5 L 457.2,869.0 L 457.0,861.0 L 455.5,855.2 L 456.2,853.8 L 458.5,853.2 L 463.0,860.2 L 465.5,861.2 L 466.5,860.2 L 466.5,858.8 L 462.5,851.0 L 465.2,847.5 L 472.2,850.2 L 476.8,850.0 L 481.5,847.8 L 484.8,844.2 L 486.5,838.0 L 483.0,826.2 L 480.2,825.0 L 480.0,823.8 L 482.8,819.0 L 487.2,814.0 L 492.8,810.5 L 496.5,811.0 L 499.2,808.2 L 499.0,806.8 L 496.8,805.2 L 490.2,807.8 L 482.2,814.5 L 476.5,823.2 L 470.5,823.2 L 465.0,826.2 L 461.2,823.2 L 455.2,821.5 L 447.2,811.2 L 432.5,798.2 L 424.5,793.2 Z","box":[366.5,788.0,132.7,96.5],"img":[366.5,788.0,132.7,96.5],"move":{"type":"walk","w":4,"leg":0.03,"bob":0.01,"sway":0.01,"v":0.2,"nod":0.01},"inner":"","limbs":[],"spots":[]}];
+</script>
+<script>
+(function(){
+  "use strict";
+  var IN = 4, OUT = 6, CYC = IN + OUT, NB = 4, NP = 480, SESSION = 10, FS = 0.5, NPUFF = 120, GX = 8, GY = 8, PER_CAT = 10;
+
+  /* ---------- collections ---------- */
+  var CATS = {
+    americas:{ name:"Americas", note:"Bear to bee", art:true },
+    asia:{ name:"Asia", note:"Panda, tiger, crane" },
+    africa:{ name:"Africa", note:"Elephant, giraffe, lion" },
+    australia:{ name:"Australia", note:"Koala, kangaroo, platypus" },
+    rare:{ name:"Rare", note:"Snow leopard, axolotl, pangolin" },
+    fantasy:{ name:"Fantasy", note:"Dragons, unicorns" }
+  };
+  var ORDER = ["americas","asia","africa","australia","rare","fantasy"];
+  var KEY = "cloudapp.progress.v2";
+  function freshP(){ return { slots:ORDER.slice(), open:1, traced:{}, done:{}, rings:[], current:"americas" }; }
+  function loadP(){ try { var s = localStorage.getItem(KEY); if (s){ var p = JSON.parse(s); if (p && p.slots && p.slots.length === 6 && p.traced) return p; } } catch(e){} return freshP(); }
+  function saveP(){ try { localStorage.setItem(KEY, JSON.stringify(P)); } catch(e){} }
+  var P = loadP();
+  function tracedOf(id){ return P.traced[id] || (P.traced[id] = []); }
+  function checkDone(id){
+    if (tracedOf(id).length >= PER_CAT && !P.done[id]){
+      P.done[id] = true;
+      var i = P.slots.indexOf(id); if (i >= 0) P.open = Math.max(P.open, Math.min(6, i + 2));   /* finishing a set opens the next one */
+    }
+  }
+  function markTraced(name){ var t = tracedOf(P.current); if (t.indexOf(name) < 0) t.push(name); checkDone(P.current); saveP(); }
+
+  /* sky keyframes: dusk, night, deep night, first light, dawn */
+  var SKY = [
+    { t:0,    top:[26,24,58],   mid:[64,44,88],    bot:[138,84,92],   glow:[244,160,100,0.34], stars:0.12 },
+    { t:0.22, top:[5,7,15],     mid:[11,17,32],    bot:[24,30,50],    glow:[150,150,200,0.07], stars:1 },
+    { t:0.55, top:[6,10,22],    mid:[16,28,54],    bot:[36,54,92],    glow:[120,160,220,0.14], stars:0.8 },
+    { t:0.83, top:[14,20,44],   mid:[32,44,80],    bot:[86,66,88],    glow:[255,182,140,0.18], stars:0.3 },
+    { t:1,    top:[20,30,62],   mid:[42,56,98],    bot:[108,80,98],   glow:[255,190,150,0.24], stars:0.14 }
+  ];
+
+  var cv = document.getElementById("sky");
+  if (!cv) return;
+  var ctx = cv.getContext("2d");
+  var fx = document.createElement("canvas"), fctx = fx.getContext("2d");
+  var skyC = document.createElement("canvas"), sctx = skyC.getContext("2d");
+  var probe = document.getElementById("probe");
+  var readout = document.getElementById("readout");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var W = 300, H = 620, dpr = 1, CX = 150, CY = 310, skyDrawn = -1;
+  var ANIMALS = [], OX = new Float32Array(NP), OY = new Float32Array(NP), STARS = [];
+  var S, touch = { down:false, grass:false, x:0, y:0 }, keyHold = false, speed = 1;
+  var strength = 1, minShape = 6, tol = 32;
+
+  function ease(k){ k = k < 0 ? 0 : k > 1 ? 1 : k; return k*k*(3-2*k); }
+  function lerp(a,b,k){ return a + (b-a)*k; }
+  function clamp(v,a,b){ return v < a ? a : v > b ? b : v; }
+  function rnd(a,b){ return a + Math.random()*(b-a); }
+  function bump(x, a, b){ return ease((x - a + 0.06)/0.12) * ease((b - x + 0.06)/0.12); }
+  function zone(u, v, z){ return bump(u, z[0], z[1]) * bump(v, z[2], z[3]); }
+  function lung(bp){
+    if (bp < IN){ var k = bp/IN; return 0.5 - 0.5*Math.cos(Math.PI*k); }
+    var q = (bp - IN)/OUT; return 0.5 + 0.5*Math.cos(Math.PI*Math.pow(q, 0.72));
+  }
+  function shuffle(a){ for (var i = a.length-1; i > 0; i--){ var j = Math.floor(Math.random()*(i+1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  /* ---------- sprites ---------- */
+  function sprite(r,g,b,stops){
+    var c = document.createElement("canvas"); c.width = c.height = 64;
+    var x = c.getContext("2d"), gr = x.createRadialGradient(32,32,0,32,32,32);
+    for (var i = 0; i < stops.length; i++) gr.addColorStop(stops[i][0], "rgba("+r+","+g+","+b+","+stops[i][1]+")");
+    x.fillStyle = gr; x.fillRect(0,0,64,64);
+    return c;
+  }
+  var SOFT = [[0,0.6],[0.45,0.36],[0.78,0.09],[1,0]], HARD = [[0,1],[0.35,0.55],[0.7,0.14],[1,0]];
+  var PCOOL = sprite(224,231,245,SOFT), PWARM = sprite(255,241,216,SOFT), LIGHT = sprite(236,241,250,HARD), WARML = sprite(255,241,216,HARD);
+  (function(){ var s = 7; function r(){ s = (s*16807) % 2147483647; return s/2147483647; }
+    for (var i = 0; i < 30; i++) STARS.push({ x:r(), y:r()*0.72, a:0.25 + 0.6*r(), z:0.6 + r()*0.9 }); })();
+
+  /* ---------- animals: the outer contour is the trace; the drawing is the face and the creature ---------- */
+  function tint(img, rgb){
+    var c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight;
+    var x = c.getContext("2d"); x.drawImage(img, 0, 0);
+    x.globalCompositeOperation = "source-in"; x.fillStyle = "rgb(" + rgb + ")"; x.fillRect(0, 0, c.width, c.height);
+    return c;
+  }
+  function inPoly(px, py, n, x, y){
+    var inside = false;
+    for (var i = 0, j = n-1; i < n; j = i++){
+      if (((py[i] > y) !== (py[j] > y)) && (x < (px[j]-px[i])*(y-py[i])/(py[j]-py[i]) + px[i])) inside = !inside;
+    }
+    return inside;
+  }
+  function buildAnimal(def){
+    probe.setAttribute("d", def.d);
+    var L = probe.getTotalLength(), i, p, bx = def.box[0], by = def.box[1], bw = def.box[2], bh = def.box[3];
+    var cx = bx + bw/2, cy = by + bh/2, hu = bh/bw;
+    var px = new Float32Array(NP), py = new Float32Array(NP);
+    for (i = 0; i < NP; i++){ p = probe.getPointAtLength(L*i/NP); px[i] = (p.x - cx)/bw; py[i] = (p.y - cy)/bw; }
+    var puffs = [], guard = 0;
+    while (puffs.length < NPUFF && guard++ < 40000){
+      var ux = rnd(-0.5,0.5), uy = rnd(-hu/2,hu/2);
+      if (!inPoly(px, py, NP, ux, uy)) continue;
+      var far = Math.random() < 0.3, ang = rnd(0, Math.PI*2), mag = far ? rnd(0.14,0.30) : rnd(0.03,0.13);
+      puffs.push({ ux:ux, uy:uy, jx:Math.cos(ang)*mag*1.25, jy:Math.sin(ang)*mag*0.7,
+                   r:rnd(0.08,0.2), a:rnd(0.12,0.24)*(1 + 0.7*clamp((-uy/(hu/2)+0.2),0,1)), ph:rnd(0,6.28), sp:rnd(0.25,0.7) });
+    }
+    var limbs = (def.limbs || []).map(function(l){
+      var path = new Path2D(); l.poly.forEach(function(q, j){ if (j) path.lineTo(q[0], q[1]); else path.moveTo(q[0], q[1]); }); path.closePath();
+      var xs = l.poly.map(function(q){ return q[0]; }), ys = l.poly.map(function(q){ return q[1]; });
+      return { kind:l.kind, i:l.i || 0, of:l.of || 1, pv:l.pivot, path:path, xs:xs, ys:ys, n:xs.length };
+    });
+    function limbAt(x, y){ for (var j = 0; j < limbs.length; j++) if (inPoly(limbs[j].xs, limbs[j].ys, limbs[j].n, x, y)) return j; return -1; }
+    var pl = new Int8Array(NP); for (i = 0; i < NP; i++) pl[i] = limbAt(px[i], py[i]);
+    puffs.forEach(function(q){ q.li = limbAt(q.ux, q.uy); });
+    var spots = (def.spots || []).map(function(q, j){ return { x:q[0], y:q[1], r:q[2], li:limbAt(q[0], q[1]), ph:j*1.7 }; });
+    var a = { def:def, name:def.name, move:def.move, px:px, py:py, puffs:puffs, hu:hu, limbs:limbs, pl:pl, spots:spots,
+              ix:(def.img[0]-cx)/bw, iy:(def.img[1]-cy)/bw, iw:def.img[2]/bw, ih:def.img[3]/bw,
+              full:null, fullD:null, inner:null, innerD:null };
+    var body = new Path2D(); body.rect(a.ix - 0.2, a.iy - 0.2, a.iw + 0.4, a.ih + 0.4); limbs.forEach(function(l){ body.addPath(l.path); }); a.body = body;
+    if (def.inner) [["inner","innerD"]].forEach(function(k){
+      var im = new Image();
+      im.onload = function(){ a[k[0]] = tint(im, "246,248,252"); a[k[1]] = tint(im, "38,52,86"); };
+      im.src = def[k[0]];
+    });
+    rigUp(a);
+    return a;
+  }
+
+  /* ---------- movement: one profile per animal, driven by a displacement field over the drawing ---------- */
+  function moveState(sh, tt, amp, parade){
+    var mv = sh.move, r = { tx:0, ty:0, rot:0, sx:1, sy:1, pvx:0, pvy:0, disp:null }, go = Math.max(0, tt - 0.6), ph, hop, p;
+    var travel = !parade;
+    switch (mv.type){
+      case "walk":
+        ph = tt*mv.w;
+        r.ty = -mv.bob*Math.abs(Math.sin(ph))*amp; r.rot = mv.sway*Math.sin(ph)*amp;
+        r.disp = function(u, v){
+          var legW = Math.pow(ease((v - 0.58)/0.42), 1.2), s = clamp((u - 0.5)*6, -1, 1);
+          var hw = ease((u - 0.62)/0.25) * (1 - ease((v - 0.3)/0.3));
+          return [mv.leg*Math.sin(ph)*s*legW*amp, mv.nod*Math.sin(ph*2)*hw*amp];
+        };
+        if (travel) r.tx = mv.v*go*go/(go + 1);
+        break;
+      case "bound":
+        p = go > 0 ? (go/mv.T) % 1 : 0; hop = go > 0 ? Math.sin(Math.PI*p) : 0;
+        if (parade){ p = (tt/mv.T) % 1; hop = Math.sin(Math.PI*p)*0.4; }
+        r.ty = -mv.H*hop*amp; r.rot = (go > 0 || parade) ? -0.12*Math.cos(Math.PI*p)*amp : 0;
+        if (!parade && go <= 0){ r.sy = 1 - 0.06*ease(tt/0.6); r.pvy = sh.hu/2; }
+        r.disp = function(u, v){ var legW = ease((v - 0.6)/0.4); return [0, -0.05*hop*legW*amp]; };
+        if (travel) r.tx = mv.v*go;
+        break;
+      case "fly":
+        var f = parade ? 0 : go;
+        if (!parade && go <= 0){ r.sy = 1 - 0.05*ease(tt/0.6); r.pvy = sh.hu/2; }
+        r.disp = function(u, v){ var wz = zone(u, v, mv.wing); return [0.015*Math.cos(tt*10)*wz*amp, -0.05*Math.sin(tt*10)*wz*amp*((f > 0 || parade) ? 1 : 0.25)]; };
+        r.rot = -0.16*ease(f/0.6);
+        if (parade) r.ty = 0.02*Math.sin(tt*2.2);
+        if (travel){ r.tx = 0.4*f + 0.06*f*f; r.ty = -(0.3*f + 0.09*f*f); }
+        break;
+      case "hover":
+        var d = parade ? 0 : tt - 1.8;
+        r.ty = 0.02*Math.sin(tt*5)*amp;
+        r.disp = function(u, v){ var wz = zone(u, v, mv.wing); return [0.01*Math.cos(tt*55)*wz*amp, 0.03*Math.sin(tt*55)*wz*amp]; };
+        if (travel && d > 0){ r.tx = 1.3*d*d/(d + 0.3); r.ty += -0.45*d*d/(d + 0.3); r.rot = -0.22*ease(d/0.4); }
+        break;
+      case "leap":
+        r.disp = function(u, v){ var tw = 1 - ease((u - 0.05)/0.3); return [0, 0.035*Math.sin(tt*9)*tw*amp]; };
+        if (travel && go > 0){
+          var s2 = clamp(go/2.6, 0, 1), over = Math.max(0, go - 2.6);
+          r.tx = 1.5*s2 + over*0.5; r.ty = -0.55*Math.sin(Math.PI*s2) + over*0.9;
+          r.rot = over > 0 ? 0.9 : Math.atan2(-0.55*Math.PI*Math.cos(Math.PI*s2), 1.5)*0.9;
+        } else r.ty = 0.015*Math.sin(tt*2);
+        break;
+      case "glide":
+        r.disp = function(u, v){ return [0, 0.035*Math.sin(tt*2.4 - u*4)*Math.pow(1 - u, 1.5)*amp]; };
+        r.ty = 0.012*Math.sin(tt*1.1); r.rot = 0.025*Math.sin(tt*1.2)*amp;
+        if (travel) r.tx = 0.15*go;
+        break;
+      case "paddle":
+        ph = tt*3.2;
+        r.disp = function(u, v){
+          var F = zone(u, v, [0.52,0.9,0.6,1.05]), B = zone(u, v, [0.0,0.35,0.6,1.05]);
+          return [0.04*(F*Math.sin(ph) - B*Math.sin(ph)), 0.025*(F*Math.cos(ph) - B*Math.cos(ph))];
+        };
+        r.ty = 0.01*Math.sin(ph);
+        if (travel) r.tx = 0.2*go;
+        break;
+      case "waddle":
+        ph = tt*7; r.rot = 0.06*Math.sin(ph)*amp; r.pvy = sh.hu/2; r.ty = -0.012*Math.abs(Math.sin(ph));
+        r.disp = function(u, v){ var tz = zone(u, v, [0,0.32,0.35,0.85]); return [0, 0.03*Math.sin(ph*0.5)*tz*amp]; };
+        if (travel) r.tx = 0.22*go;
+        break;
+      case "scurry":
+        p = (tt/0.36) % 1; r.ty = -0.05*Math.sin(Math.PI*p)*amp*(go > 0 || parade ? 1 : 0.3);
+        r.disp = function(u, v){ var tz = zone(u, v, [0,0.4,0.3,0.9]); return [0.02*Math.sin(tt*6)*tz*amp, 0]; };
+        if (travel) r.tx = 0.42*go;
+        break;
+      case "prowl":
+        ph = tt*5; r.ty = -0.008*Math.abs(Math.sin(ph));
+        r.disp = function(u, v){
+          var legW = ease((v - 0.62)/0.38), s = clamp((u - 0.5)*6, -1, 1), tz = zone(u, v, [0,0.3,0.2,0.75]);
+          return [0.025*Math.sin(ph)*s*legW*amp + 0.02*Math.sin(tt*3)*tz*amp, 0];
+        };
+        if (travel) r.tx = 0.3*go*go/(go + 1);
+        break;
+      case "sway":
+        r.pvy = -sh.hu/2; r.rot = 0.07*Math.sin(tt*1.3)*amp;
+        if (travel) r.tx = 0.06*go;
+        break;
+    }
+    r.tt = tt; r.amp = amp; r.parade = !!parade; r.disp = null;
+    return r;
+  }
+
+  /* limbs turn on their joints: legs swing in a diagonal gait, wings lift, tails and flukes sway */
+  function limbAngles(sh, tt, amp, parade, out){
+    var mv = sh.move, go = Math.max(0, tt - 0.6), L = sh.limbs, j, l, a;
+    for (j = 0; j < L.length; j++){
+      l = L[j]; a = 0;
+      if (l.kind === "leg"){
+        var gait = l.of >= 4 ? [0, Math.PI, Math.PI, 0][l.i] : l.of === 3 ? [0, Math.PI, Math.PI/2][l.i] : [0, Math.PI][l.i % 2];
+        if (mv.type === "bound"){
+          var p = parade ? (tt/mv.T) % 1 : (go > 0 ? (go/mv.T) % 1 : 0), hop = Math.sin(Math.PI*p), front = l.pv[0] > 0;
+          a = (front ? -0.55 : 0.5)*hop*amp;
+        } else a = 0.34*Math.sin(tt*(mv.w || 4.5) + gait)*amp;
+      } else if (l.kind === "wing"){
+        if (mv.type === "hover") a = 0.45*Math.sin(tt*38)*amp;
+        else a = -((parade || go > 0) ? 0.6*(0.5 + 0.5*Math.sin(tt*9)) : 0.12*(0.5 + 0.5*Math.sin(tt*4)))*amp;
+      } else if (l.kind === "tail"){
+        a = (mv.type === "waddle" ? 0.28*Math.sin(tt*3.5) : mv.type === "hover" ? 0.1*Math.sin(tt*6) : 0.2*Math.sin(tt*3))*amp;
+      } else if (l.kind === "fluke"){
+        a = (mv.type === "leap" ? 0.3*Math.sin(tt*6) : 0.22*Math.sin(tt*2.4))*amp;
+      } else if (l.kind === "flipper"){
+        var sgn = l.pv[0] < 0 ? -1 : 1;
+        a = (mv.type === "paddle" ? 0.5*sgn*Math.sin(tt*3.2) : 0.22*Math.sin(tt*2.4 + j))*amp;
+      }
+      out[j] = a;
+    }
+    return out;
+  }
+
+  /* current figure transform: pivot on screen, rotation, squash, limb angles */
+  var M = { k:200, cx:0, cy:0, cs:1, sn:0, sx:1, sy:1, pvx:0, pvy:0, disp:null, hu:1, sh:null, ang:new Float32Array(8), on:false };
+  var Q = [0, 0];
+  function setM(sh, k, cx, cy, mv){
+    M.k = k; M.hu = sh.hu;
+    M.sh = sh; M.disp = null;
+    if (mv){ M.sx = mv.sx; M.sy = mv.sy; M.pvx = mv.pvx; M.pvy = mv.pvy; M.cs = Math.cos(mv.rot); M.sn = Math.sin(mv.rot); M.on = !reduce && sh.limbs.length > 0; if (M.on) limbAngles(sh, mv.tt, mv.amp, mv.parade, M.ang); }
+    else { M.sx = 1; M.sy = 1; M.pvx = 0; M.pvy = 0; M.cs = 1; M.sn = 0; M.on = false; }
+    M.cx = cx + M.pvx*k; M.cy = cy + M.pvy*k;
+  }
+  function fpt(x, y, li){
+    var dx = 0, dy = 0;
+    if (M.on && li >= 0){
+      var l = M.sh.limbs[li], a = M.ang[li], c = Math.cos(a), s = Math.sin(a), rx = x - l.pv[0], ry = y - l.pv[1];
+      dx = l.pv[0] + rx*c - ry*s - x; dy = l.pv[1] + rx*s + ry*c - y;
+    }
+    var X = (x + dx - M.pvx)*M.sx*M.k, Y = (y + dy - M.pvy)*M.sy*M.k;
+    Q[0] = M.cx + X*M.cs - Y*M.sn; Q[1] = M.cy + X*M.sn + Y*M.cs; return Q;
+  }
+  function drawFig(c, scale, src, sh, alpha){
+    if (!src || alpha <= 0.003) return;
+    var a = M.k*scale;
+    c.setTransform(a*M.sx*M.cs, a*M.sx*M.sn, -a*M.sy*M.sn, a*M.sy*M.cs, M.cx*scale, M.cy*scale);
+    c.translate(-M.pvx, -M.pvy);
+    c.globalAlpha = Math.min(1, alpha);
+    if (!M.on) c.drawImage(src, sh.ix, sh.iy, sh.iw, sh.ih);
+    else {
+      c.save(); c.clip(sh.body, "evenodd"); c.drawImage(src, sh.ix, sh.iy, sh.iw, sh.ih); c.restore();
+      for (var j = 0; j < sh.limbs.length; j++){
+        var l = sh.limbs[j];
+        c.save(); c.translate(l.pv[0], l.pv[1]); c.rotate(M.ang[j]); c.translate(-l.pv[0], -l.pv[1]);
+        c.clip(l.path); c.drawImage(src, sh.ix, sh.iy, sh.iw, sh.ih); c.restore();
+      }
+    }
+    c.globalAlpha = 1;
+    c.setTransform(scale,0,0,scale,0,0);
+  }
+  var SIZE = { bee:0.8, horse:1.2 };
+  function kOf(sh){ return Math.min(W*0.72*(SIZE[sh.name] || 1), H*0.42/sh.hu*(SIZE[sh.name] || 1), W*0.9); }
+
+  /* ---------- skeletons: hidden bones bend the outline, puffs, spots and eyes together ---------- */
+  function zx(a, b){ return function(x){ return ease((x - a)/b); }; }
+  function Z(fx, fy){ return function(x, y){ return (fx ? fx(x, y) : 1)*(fy ? fy(x, y) : 1); }; }
+  function gt(v, w){ return function(x, y){ return ease((x - v)/w); }; }       /* x greater than */
+  function lt(v, w){ return function(x, y){ return ease((v - x)/w); }; }       /* x less than */
+  function gy(v, w){ return function(x, y){ return ease((y - v)/w); }; }       /* y below */
+  function ly(v, w){ return function(x, y){ return ease((v - y)/w); }; }       /* y above */
+  function bn(id, p, h, t, z){ return { id:id, p:p, h:h, t:t, z:z }; }
+  function legs(xs, hip, knee, foot, zone, front){
+    var out = [];
+    xs.forEach(function(x, i){
+      var par = i < 2 ? "pelvis" : (front || "chest");
+      out.push(bn("u"+i, par, [x, hip], [x, knee], zone), bn("l"+i, "u"+i, [x, knee], [x + 0.015, foot], zone));
+    });
+    return out;
+  }
+  var RIGS = {
+    bear: [bn("pelvis",null,[-0.36,0.02],[-0.05,-0.08]), bn("chest","pelvis",[-0.05,-0.08],[0.18,0.0]),
+      bn("neck","chest",[0.12,-0.04],[0.2,-0.18]), bn("head","neck",[0.2,-0.18],[0.47,-0.16]),
+      bn("earB","head",[0.09,-0.28],[0.09,-0.38],ly(-0.26,0.05)), bn("earF","head",[0.3,-0.33],[0.32,-0.43],ly(-0.31,0.05)),
+      bn("tail","pelvis",[-0.42,-0.04],[-0.5,-0.08],lt(-0.4,0.05))].concat(legs([-0.395,-0.178,0.068,0.283],0.08,0.26,0.41,gy(0.1,0.1))),
+    moose: [bn("pelvis",null,[-0.4,0.15],[-0.1,0.12]), bn("chest","pelvis",[-0.1,0.12],[0.12,0.12]),
+      bn("neck","chest",[0.08,0.08],[0.18,-0.12]), bn("head","neck",[0.18,-0.12],[0.42,-0.05]),
+      bn("antL","head",[0.0,-0.27],[-0.3,-0.45],ly(-0.2,0.06)), bn("antR","head",[0.15,-0.3],[0.38,-0.5],ly(-0.2,0.06))]
+      .concat(legs([-0.42,-0.27,-0.02,0.12],0.2,0.42,0.58,gy(0.22,0.1))),
+    deer: [bn("pelvis",null,[-0.4,0.3],[-0.05,0.3]), bn("chest","pelvis",[-0.05,0.3],[0.2,0.25]),
+      bn("neck","chest",[0.15,0.2],[0.22,-0.05]), bn("head","neck",[0.22,-0.05],[0.48,-0.08]),
+      bn("earL","head",[0.05,-0.2],[-0.22,-0.34],Z(lt(0.06,0.06),ly(-0.16,0.05))),
+      bn("tail","pelvis",[-0.42,0.22],[-0.5,0.08],Z(lt(-0.4,0.05),ly(0.26,0.05)))].concat(legs([-0.4,-0.22,0.08,0.27],0.36,0.58,0.76,gy(0.38,0.08))),
+    eagle: [bn("body",null,[-0.05,0.35],[0.1,-0.2]), bn("head","body",[0.1,-0.2],[0.3,-0.4]),
+      bn("beak","head",[0.36,-0.36],[0.47,-0.22],gt(0.33,0.04)),
+      bn("wing1","body",[-0.02,-0.12],[-0.25,0.1],Z(lt(-0.05,0.08),ly(0.38,0.06))), bn("wing2","wing1",[-0.25,0.1],[-0.45,0.4],Z(lt(-0.05,0.08),ly(0.38,0.06))),
+      bn("tail","body",[-0.2,0.36],[-0.42,0.47],Z(gy(0.33,0.05),lt(-0.12,0.06))), bn("legs","body",[0.05,0.38],[0.12,0.52],Z(gy(0.4,0.05),gt(-0.12,0.06)))],
+    beaver: [bn("body",null,[0.08,0.3],[0.15,-0.02]), bn("head","body",[0.15,-0.02],[0.46,-0.2]),
+      bn("tail1","body",[-0.05,0.25],[-0.25,0.15],lt(-0.04,0.06)), bn("tail2","tail1",[-0.25,0.15],[-0.45,0.0],lt(-0.04,0.06)),
+      bn("arm","body",[0.28,0.0],[0.38,0.15],Z(gt(0.3,0.05),gy(0.0,0.05))), bn("legF","body",[0.25,0.28],[0.36,0.35],Z(gy(0.3,0.04),gt(0.15,0.05)))],
+    raccoon: [bn("body",null,[0.15,0.42],[0.15,0.02]), bn("head","body",[0.15,0.02],[0.25,-0.25]),
+      bn("earL","head",[0.0,-0.3],[-0.05,-0.44],Z(ly(-0.3,0.05),lt(0.15,0.05))), bn("earR","head",[0.35,-0.3],[0.42,-0.44],Z(ly(-0.3,0.05),gt(0.15,0.05))),
+      bn("tail1","body",[-0.1,0.3],[-0.3,0.15],lt(-0.1,0.06)), bn("tail2","tail1",[-0.3,0.15],[-0.4,-0.15],lt(-0.1,0.06)),
+      bn("legB","body",[0.05,0.32],[0.05,0.43],Z(gy(0.33,0.04),lt(0.15,0.06))), bn("legF","body",[0.33,0.32],[0.35,0.43],Z(gy(0.33,0.04),gt(0.15,0.06)))],
+    hummingbird: [bn("body",null,[-0.1,0.13],[0.1,-0.1]), bn("head","body",[0.08,-0.1],[0.22,-0.25]),
+      bn("beak","head",[0.26,-0.27],[0.49,-0.31],gt(0.24,0.04)),
+      bn("wing1","body",[-0.02,-0.1],[-0.2,-0.21],Z(lt(0.02,0.08),ly(0.06,0.1))), bn("wing2","wing1",[-0.2,-0.21],[-0.47,-0.36],Z(lt(0.02,0.08),ly(0.06,0.1))),
+      bn("wing3","wing1",[-0.2,-0.21],[-0.28,-0.42],Z(lt(0.02,0.08),ly(0.06,0.1))),
+      bn("tail1","body",[-0.1,0.14],[-0.26,0.28],Z(gy(0.08,0.08),lt(-0.02,0.08))), bn("tail2","tail1",[-0.26,0.28],[-0.42,0.41],Z(gy(0.08,0.08),lt(-0.02,0.08)))],
+    bison: [bn("pelvis",null,[-0.4,0.0],[-0.1,-0.1]), bn("chest","pelvis",[-0.1,-0.1],[0.15,-0.05]),
+      bn("neck","chest",[0.12,-0.05],[0.25,-0.05]), bn("head","neck",[0.25,-0.05],[0.45,0.05])]
+      .concat(legs([-0.42,-0.27,0.02,0.22],0.12,0.26,0.37,gy(0.14,0.06))),
+    turtle: [bn("shell",null,[-0.2,0.0],[0.2,-0.05]), bn("head","shell",[0.22,-0.05],[0.47,-0.2],Z(gt(0.2,0.05),ly(0.02,0.05))),
+      bn("fB","shell",[-0.25,0.1],[-0.45,0.25],Z(gy(0.04,0.05),lt(-0.18,0.05))), bn("fM","shell",[0.0,0.12],[-0.15,0.3],Z(gy(0.12,0.05),Z(gt(-0.22,0.04),lt(0.12,0.04)))),
+      bn("fF","shell",[0.3,0.08],[0.38,0.25],Z(gy(0.04,0.05),gt(0.22,0.05)))],
+    dolphin: [bn("chest",null,[0.15,-0.2],[-0.15,-0.15]), bn("head","chest",[0.15,-0.2],[0.47,-0.1],gt(0.05,0.08)),
+      bn("sp1","chest",[-0.15,-0.15],[-0.3,0.1]), bn("sp2","sp1",[-0.3,0.1],[-0.35,0.3]), bn("fluke","sp2",[-0.35,0.3],[-0.33,0.4]),
+      bn("flipper","chest",[-0.05,-0.05],[-0.15,0.15],Z(gt(-0.27,0.04),Z(gy(-0.02,0.04),lt(0.02,0.04))))],
+    manatee: [bn("body",null,[-0.15,0.0],[0.2,-0.1]), bn("head","body",[0.2,-0.1],[0.48,-0.05],Z(gt(0.15,0.06),ly(0.06,0.05))),
+      bn("tail","body",[-0.15,0.05],[-0.38,0.25],lt(-0.12,0.06)),
+      bn("fl1","body",[0.08,0.1],[0.1,0.22],Z(gy(0.1,0.04),Z(gt(-0.1,0.04),lt(0.18,0.04)))), bn("fl2","body",[0.3,0.08],[0.3,0.22],Z(gy(0.1,0.04),gt(0.18,0.04)))],
+    jaguar: [bn("body",null,[-0.1,0.35],[0.2,0.0]), bn("head","body",[0.2,0.0],[0.25,-0.25]),
+      bn("earL","head",[0.0,-0.3],[-0.03,-0.42],Z(ly(-0.3,0.05),lt(0.15,0.05))), bn("earR","head",[0.42,-0.33],[0.45,-0.43],Z(ly(-0.3,0.05),gt(0.25,0.05))),
+      bn("tail1","body",[-0.3,0.15],[-0.45,-0.05],Z(lt(-0.25,0.05),ly(0.2,0.06))), bn("tail2","tail1",[-0.45,-0.05],[-0.32,-0.25],Z(lt(-0.25,0.05),ly(0.2,0.06))),
+      bn("legF","body",[0.3,0.3],[0.35,0.45],Z(gy(0.32,0.05),gt(0.05,0.05))), bn("legB","body",[-0.15,0.3],[-0.2,0.45],Z(gy(0.32,0.05),lt(0.0,0.05)))],
+    capybara: [bn("pelvis",null,[-0.38,0.05],[-0.05,0.0]), bn("chest","pelvis",[-0.05,0.0],[0.2,0.0]),
+      bn("neck","chest",[0.15,-0.05],[0.25,-0.15]), bn("head","neck",[0.25,-0.15],[0.48,-0.17]),
+      bn("earL","head",[0.26,-0.28],[0.26,-0.36],ly(-0.29,0.03))].concat(legs([-0.41,-0.26,0.11,0.26],0.1,0.22,0.31,gy(0.16,0.05))),
+    llama: [bn("pelvis",null,[-0.35,0.1],[-0.05,0.1]), bn("chest","pelvis",[-0.05,0.1],[0.2,0.1]),
+      bn("neck","chest",[0.12,0.0],[0.18,-0.35]), bn("head","neck",[0.18,-0.35],[0.45,-0.25]),
+      bn("earL","head",[0.15,-0.45],[0.12,-0.62],Z(ly(-0.47,0.04),lt(0.2,0.04))), bn("earR","head",[0.27,-0.47],[0.32,-0.63],Z(ly(-0.47,0.04),gt(0.2,0.04)))]
+      .concat(legs([-0.37,-0.2,0.05,0.22],0.3,0.48,0.63,gy(0.36,0.06))),
+    toucan: [bn("body",null,[-0.25,0.25],[0.0,-0.25]), bn("head","body",[0.0,-0.25],[0.1,-0.38]),
+      bn("beak","head",[0.12,-0.35],[0.5,-0.25],Z(gt(0.1,0.05),ly(-0.12,0.05))),
+      bn("wing1","body",[-0.05,-0.12],[-0.2,0.08],Z(lt(-0.02,0.06),ly(0.22,0.06))), bn("wing2","wing1",[-0.2,0.08],[-0.3,0.25],Z(lt(-0.02,0.06),ly(0.22,0.06))),
+      bn("tail","body",[-0.25,0.25],[-0.45,0.45],Z(gy(0.24,0.05),lt(-0.12,0.06))), bn("legs","body",[0.05,0.2],[0.28,0.3],Z(gt(0.0,0.05),gy(0.12,0.05)))],
+    whale: [bn("body",null,[-0.08,0.05],[0.18,0.03]), bn("head","body",[0.18,0.03],[0.48,0.0],gt(0.12,0.08)),
+      bn("sp1","body",[-0.08,0.05],[-0.2,0.02]), bn("sp2","sp1",[-0.2,0.02],[-0.3,-0.04]), bn("fluke","sp2",[-0.3,-0.04],[-0.42,-0.15],lt(-0.25,0.04)),
+      bn("flipper","body",[0.0,0.2],[-0.13,0.235],Z(gy(0.185,0.02),Z(gt(-0.17,0.03),lt(0.02,0.03))))],
+    horse: [bn("pelvis",null,[-0.2,0.04],[0.05,0.02]), bn("chest","pelvis",[0.05,0.02],[0.28,0.04]),
+      bn("neck","chest",[0.2,-0.02],[0.33,-0.15]), bn("head","neck",[0.33,-0.15],[0.5,-0.06],gt(0.3,0.05)),
+      bn("ear","head",[0.37,-0.2],[0.37,-0.27],ly(-0.2,0.02)),
+      bn("tail1","pelvis",[-0.18,-0.02],[-0.32,0.02],Z(lt(-0.16,0.04),ly(0.11,0.04))), bn("tail2","tail1",[-0.32,0.02],[-0.48,0.03],Z(lt(-0.16,0.04),ly(0.11,0.04))),
+      bn("u0","pelvis",[-0.19,0.06],[-0.21,0.15],gy(0.1,0.03)), bn("l0","u0",[-0.21,0.15],[-0.24,0.25],gy(0.1,0.03)),
+      bn("u1","pelvis",[-0.12,0.12],[-0.07,0.18],gy(0.1,0.03)), bn("l1","u1",[-0.07,0.18],[0.02,0.24],gy(0.1,0.03)),
+      bn("u2","chest",[0.25,0.1],[0.27,0.17],gy(0.1,0.03)), bn("l2","u2",[0.27,0.17],[0.24,0.23],gy(0.1,0.03)),
+      bn("u3","chest",[0.3,0.06],[0.33,0.15],gy(0.1,0.03)), bn("l3","u3",[0.33,0.15],[0.39,0.24],gy(0.1,0.03))],
+    seal: [bn("body",null,[0.0,0.09],[0.15,0.05]), bn("neck","body",[0.15,0.05],[0.3,-0.08]), bn("head","neck",[0.3,-0.08],[0.5,-0.1],gt(0.25,0.05)),
+      bn("sp0","body",[0.0,0.09],[-0.15,0.11]), bn("sp1","sp0",[-0.15,0.11],[-0.3,0.12]), bn("hind","sp1",[-0.3,0.12],[-0.5,0.12],lt(-0.27,0.04)),
+      bn("fore","body",[0.27,0.1],[0.36,0.17],Z(gy(0.11,0.025),gt(0.22,0.03)))],
+    fox: [bn("pelvis",null,[-0.12,0.02],[0.08,0.0]), bn("chest","pelvis",[0.08,0.0],[0.25,0.0]),
+      bn("neck","chest",[0.22,-0.02],[0.3,-0.06]), bn("head","neck",[0.3,-0.06],[0.49,-0.04],gt(0.25,0.04)),
+      bn("earB","head",[0.27,-0.1],[0.25,-0.18],Z(ly(-0.1,0.03),lt(0.29,0.02))), bn("earF","head",[0.33,-0.1],[0.34,-0.18],Z(ly(-0.1,0.03),gt(0.29,0.02))),
+      bn("tail1","pelvis",[-0.12,0.0],[-0.3,-0.02],Z(lt(-0.06,0.12),ly(0.08,0.05))), bn("tail2","tail1",[-0.3,-0.02],[-0.5,0.03],Z(lt(-0.06,0.12),ly(0.08,0.05))),
+      bn("u0","pelvis",[-0.11,0.05],[-0.15,0.12],Z(gy(0.07,0.03),gt(-0.235,0.025))), bn("l0","u0",[-0.15,0.12],[-0.2,0.18],Z(gy(0.07,0.03),gt(-0.235,0.025))),
+      bn("u1","pelvis",[-0.03,0.08],[-0.03,0.14],Z(gy(0.07,0.03),gt(-0.235,0.025))), bn("l1","u1",[-0.03,0.14],[0.0,0.19],Z(gy(0.07,0.03),gt(-0.235,0.025))),
+      bn("u2","chest",[0.15,0.09],[0.16,0.14],Z(gy(0.07,0.03),gt(-0.235,0.025))), bn("l2","u2",[0.16,0.14],[0.17,0.19],Z(gy(0.07,0.03),gt(-0.235,0.025))),
+      bn("u3","chest",[0.24,0.05],[0.29,0.12],Z(gy(0.07,0.03),gt(-0.235,0.025))), bn("l3","u3",[0.29,0.12],[0.35,0.18],Z(gy(0.07,0.03),gt(-0.235,0.025)))],
+    rabbit: [bn("body",null,[-0.2,0.07],[0.15,0.04]), bn("head","body",[0.15,0.0],[0.43,0.0],Z(gt(0.14,0.05),ly(0.1,0.03))),
+      bn("ears","head",[0.24,-0.07],[-0.02,-0.2],Z(ly(-0.05,0.04),lt(0.3,0.04))),
+      bn("tail","body",[-0.22,0.0],[-0.31,-0.07],Z(lt(-0.2,0.04),ly(0.07,0.03))),
+      bn("uB","body",[-0.12,0.12],[-0.3,0.17],Z(gy(0.08,0.03),lt(-0.04,0.05))), bn("lB","uB",[-0.3,0.17],[-0.5,0.21],Z(gy(0.08,0.03),lt(-0.04,0.05))),
+      bn("uF","body",[0.1,0.12],[0.3,0.17],Z(gy(0.09,0.03),gt(0.02,0.05))), bn("lF","uF",[0.3,0.17],[0.48,0.21],Z(gy(0.09,0.03),gt(0.02,0.05)))],
+    hedgehog: [bn("pelvis",null,[-0.3,0.05],[0.0,0.02]), bn("chest","pelvis",[0.0,0.02],[0.25,0.05]), bn("head","chest",[0.25,0.05],[0.49,0.05],gt(0.3,0.06))]
+      .concat(legs([-0.31,-0.17,0.088,0.21],0.17,0.225,0.268,Z(gy(0.19,0.02),gt(-0.38,0.03)))),
+    snail: [bn("body",null,[-0.3,0.17],[0.15,0.15]), bn("tailF","body",[-0.3,0.17],[-0.5,0.2],lt(-0.3,0.05)),
+      bn("shell","body",[-0.13,0.1],[-0.13,-0.2],Z(ly(0.11,0.03),lt(0.12,0.04))),
+      bn("head","body",[0.15,0.12],[0.38,0.05],gt(0.12,0.05)),
+      bn("ant1","head",[0.3,-0.01],[0.34,-0.19],Z(ly(-0.01,0.02),lt(0.37,0.02))), bn("ant2","head",[0.37,0.0],[0.46,-0.13],Z(ly(0.0,0.02),gt(0.36,0.02)))],
+    bee: [bn("thorax",null,[0.05,0.08],[0.2,0.05]), bn("head","thorax",[0.2,0.05],[0.42,0.0],gt(0.22,0.04)),
+      bn("abdomen","thorax",[0.05,0.08],[-0.32,0.22],Z(lt(0.06,0.06),gy(0.02,0.04))),
+      bn("wing1","thorax",[0.12,-0.07],[-0.36,-0.26],Z(ly(0.0,0.05),lt(0.2,0.05))),
+      bn("legs","thorax",[0.13,0.12],[0.17,0.24],Z(gy(0.11,0.03),gt(0.05,0.03))), bn("leg2","thorax",[0.02,0.16],[-0.12,0.35],Z(gy(0.18,0.03),Z(gt(-0.16,0.03),lt(0.06,0.03)))),
+      bn("ant","head",[0.36,-0.09],[0.48,-0.2],Z(ly(-0.08,0.02),gt(0.3,0.03)))]
+  };
+  /* dot eyes and a nose; nothing else is drawn inside */
+  var FACE = {
+    bear:{ e:[[0.295,-0.16]], n:[0.458,-0.148] }, moose:{ e:[[0.2,-0.077]], n:[0.385,-0.061] }, eagle:{ e:[[0.239,-0.354]] },
+    deer:{ e:[[0.238,-0.096]], n:[0.443,-0.075] }, beaver:{ e:[[0.299,-0.182]], n:[0.452,-0.19] },
+    raccoon:{ e:[[0.14,-0.109],[0.353,-0.12]], n:[0.25,-0.04] }, fox:{ e:[[0.38,-0.06]], n:[0.485,-0.035] },
+    hummingbird:{ e:[[0.156,-0.231]] }, bison:{ e:[[0.291,-0.039]], n:[0.429,0.024] }, turtle:{ e:[[0.341,-0.178]] },
+    dolphin:{ e:[[0.221,-0.17]] }, manatee:{ e:[[0.244,-0.141]] }, jaguar:{ e:[[0.217,-0.172],[0.422,-0.197]], n:[0.33,-0.11] },
+    capybara:{ e:[[0.36,-0.2]], n:[0.49,-0.165] }, llama:{ e:[[0.292,-0.282]], n:[0.456,-0.253] }, toucan:{ e:[[0.027,-0.349]] },
+    whale:{ e:[[0.07,0.075,0.015]] }, horse:{ e:[[0.4,-0.13]] }, seal:{ e:[[0.36,-0.115]], n:[0.468,-0.1] },
+    rabbit:{ e:[[0.33,-0.02,0.02]] }, hedgehog:{ e:[[0.32,0.03]], n:[0.476,0.046] }, snail:{ e:[[0.3,0.05]] }, bee:{ e:[[0.33,-0.02,0.03]] }
+  };
+  var KIND = { bear:"walk", hummingbird:"hover", whale:"swim", horse:"gait", seal:"seal", fox:"gait", rabbit:"leaper",
+               hedgehog:"gait", snail:"creep", bee:"buzz" };
+  var PRM = {
+    bear:{ v:0.2, stride:0.34, pause:true }, moose:{ v:0.22, stride:0.4 }, bison:{ v:0.17, stride:0.3, pause:true },
+    llama:{ v:0.24, stride:0.38 }, capybara:{ v:0.18, stride:0.28, pause:true },
+    horse:{ v:0.5, stride:0.62, up:0.4, lo:0.7, G:[0, 1.6, 1.6, 3.1], bob:0.035, rock:0.05, one:true, tw:0.14, tk:0.35, nod:0.07, pp:0.05, f0:9.0, f1:10.0 },
+    fox:{ v:0.48, stride:0.4, up:0.3, lo:0.72, bob:0.012, rock:0, pp:0.02, nod:0.025, low:0.12, tilt:0.2, tw:0, tk:0.03, flow:0.045, sniff:0.02, f0:9.6, f1:10.4 },
+    hedgehog:{ v:0.2, stride:0.11, up:0.5, lo:0.5, bob:0.01, tw:0, pp:0.025, sniff:0.07, acc:4 },
+    rabbit:{ len:0.45, h:0.13, dur:0.62 }, raccoon:{ len:0.3, h:0.13, dur:0.42 }, beaver:{ len:0.24, h:0.1, dur:0.5 }, jaguar:{ len:0.55, h:0.24, dur:0.65 }, eagle:{ lift:1.2, legs:0.5 }, toucan:{ lift:0.75, legs:0.0 }
+  };
+  var ENDT = { walk:11.0, bound:9.2, hop:9.8, flap:8.6, hover:7.3, leap:7.4, glide:10.2, paddle:9.8, gait:10.6, swim:10.6, seal:9.8, creep:10.8, buzz:8.0, leaper:5.5 };
+
+  function segD(x, y, a, b){
+    var vx = b[0]-a[0], vy = b[1]-a[1], t = clamp(((x-a[0])*vx + (y-a[1])*vy)/(vx*vx + vy*vy), 0, 1);
+    return Math.hypot(x - a[0] - vx*t, y - a[1] - vy*t);
+  }
+  function weights(B, x, y){
+    var arr = [], i;
+    for (i = 0; i < B.length; i++){
+      var z = B[i].z ? B[i].z(x, y) : 1; if (z <= 0.001) continue;
+      var d = segD(x, y, B[i].h, B[i].t); arr.push([i, z/Math.pow(d*d + 0.0006, 2)]);
+    }
+    arr.sort(function(a, b){ return b[1] - a[1]; }); arr = arr.slice(0, 3);
+    var s = 0; arr.forEach(function(q){ s += q[1]; });
+    var out = []; arr.forEach(function(q){ out.push(q[0], q[1]/s); }); return out;
+  }
+  /* outlines redrawn after their skeleton was placed: map the skeleton into the new frame */
+  var FRAME = { deer:{"dx": -0.0023, "dy": 0.2118, "sc": 0.9954} };
+  function rigUp(a){
+    var ids = {}, i, fr = FRAME[a.name];
+    a.kind = KIND[a.name] || "walk"; a.end = ENDT[a.kind];
+    function nw(q){ return fr ? [(q[0] - fr.dx)/fr.sc, (q[1] - fr.dy)/fr.sc] : q; }
+    a.bones = (RIGS[a.name] || [bn("body", null, [-0.3,0], [0.3,0])]).map(function(b, j){
+      var h = nw(b.h), t = nw(b.t), z = b.z && fr ? (function(zf){ return function(x, y){ return zf(x*fr.sc + fr.dx, y*fr.sc + fr.dy); }; })(b.z) : b.z;
+      ids[b.id] = j; return { id:b.id, h:h, t:t, z:z, pi:b.p ? ids[b.p] : -1, dir:Math.atan2(t[1]-h[1], t[0]-h[0]) };
+    });
+    a.bix = ids; a.D = a.bones.map(function(){ return [1,0,0,1,0,0]; });
+    a.wO = []; for (i = 0; i < NP; i++) a.wO.push(weights(a.bones, a.px[i], a.py[i]));
+    a.puffs.forEach(function(p){ p.w = weights(a.bones, p.ux, p.uy); });
+    a.spots.forEach(function(p){ p.w = weights(a.bones, p.x, p.y); });
+    var f = FACE[a.name] || { e:[] };
+    a.marks = f.e.map(function(e){ var r = e[2] || 0.017; e = nw(e); return { x:e[0], y:e[1], r:r, eye:true, w:weights(a.bones, e[0], e[1]) }; });
+    if (f.n){ var nn = nw(f.n); a.marks.push({ x:nn[0], y:nn[1], r:0.013, w:weights(a.bones, nn[0], nn[1]) }); }
+    a.PE = freshE();
+  }
+  function mul(A,B){ return [A[0]*B[0]+A[2]*B[1], A[1]*B[0]+A[3]*B[1], A[0]*B[2]+A[2]*B[3], A[1]*B[2]+A[3]*B[3], A[0]*B[4]+A[2]*B[5]+A[4], A[1]*B[4]+A[3]*B[5]+A[5]]; }
+  function Tm(x,y){ return [1,0,0,1,x,y]; }
+  function Rm(a){ var c = Math.cos(a), s = Math.sin(a); return [c,s,-s,c,0,0]; }
+  function Sm(x,y){ return [x,0,0,y,0,0]; }
+  var ZP = { a:0, sx:1, sy:1, dx:0, dy:0 }, ZPO = {}, ZX = { blink:0 };
+  function poseMats(sh, PO){
+    for (var i = 0; i < sh.bones.length; i++){
+      var b = sh.bones[i], p = PO[b.id] || ZP;
+      var L = (p === ZP) ? [1,0,0,1,0,0] : mul(Tm(b.h[0] + p.dx, b.h[1] + p.dy), mul(Rm(p.a), mul(Rm(b.dir), mul(Sm(p.sx, p.sy), mul(Rm(-b.dir), Tm(-b.h[0], -b.h[1]))))));
+      sh.D[i] = b.pi >= 0 ? mul(sh.D[b.pi], L) : L;
+    }
+  }
+  var SK = [0, 0];
+  function sfpt(sh, w, x, y){
+    var X = 0, Y = 0;
+    for (var k = 0; k < w.length; k += 2){ var m = sh.D[w[k]], ww = w[k+1]; X += ww*(m[0]*x + m[2]*y + m[4]); Y += ww*(m[1]*x + m[3]*y + m[5]); }
+    return fpt(X, Y, -1);
+  }
+  function drawInside(c, sh, X, alpha, ink){
+    if (alpha <= 0.003 || !sh.marks) return;
+    c.fillStyle = "rgba(" + ink + "," + Math.min(1, alpha).toFixed(3) + ")";
+    for (var i = 0; i < sh.marks.length; i++){
+      var m = sh.marks[i]; sfpt(sh, m.w, m.x, m.y);
+      var r = Math.max(1.4, m.r*M.k), ry = m.eye ? r*(1 - 0.88*X.blink) : r*0.75;
+      c.beginPath(); c.ellipse(Q[0], Q[1], r, Math.max(0.6, ry), Math.atan2(M.sn, M.cs), 0, Math.PI*2); c.fill();
+    }
+  }
+
+  /* ---------- movement: cartoon timing on the skeleton ---------- */
+  function freshE(){ return { s:0, v:0, didPause:false, pauseTo:0, spr:{}, started:false, ptx:0, pty:0, pvx:0, pvy:0, dt:1/60, level:0 }; }
+  function seg(t,a,b){ return ease((t-a)/(b-a)); }
+  function bumpT(t,a,m,b){ return t < m ? seg(t,a,m) : 1 - seg(t,m,b); }
+  function spring(E, id, target, k, d){
+    var s = E.spr[id] || (E.spr[id] = { x:0, v:0 });
+    s.v += (k*(target - s.x) - d*s.v)*E.dt; s.x += s.v*E.dt; return s.x;
+  }
+  function accel(E, tx, ty){
+    var vx = (tx - E.ptx)/E.dt, vy = (ty - E.pty)/E.dt;
+    var ax = clamp((vx - E.pvx)/E.dt, -30, 30), ay = clamp((vy - E.pvy)/E.dt, -30, 30);
+    if (!E.started){ ax = ay = vx = vy = 0; E.started = true; }
+    E.ptx = tx; E.pty = ty; E.pvx = vx; E.pvy = vy; return [ax, ay, vx, vy];
+  }
+  function poser(PO){ return function(id){ return PO[id] || (PO[id] = { a:0, sx:1, sy:1, dx:0, dy:0 }); }; }
+  /* shared: breathe with the person, lift the head, one blink, ears perk */
+  function common(rt, P, E, sh, X, bird){
+    var sw = E.level*0.04;
+    ["chest","body","shell"].forEach(function(id){ if (sh.bix[id] != null) P(id).sy = 1 + sw; });
+    if (sh.bix.pelvis != null) P("pelvis").sy = 1 + sw*0.6;
+    var f = seg(rt,1.8,2.6)*(1 - seg(rt,3.8,4.7));
+    if (bird) P("head").a += 0.3*spring(E, "tilt", seg(rt,2.2,2.6)*(1 - seg(rt,3.7,4.1)), 70, 6);
+    else if (sh.bix.neck != null) P("neck").a += -0.1*f - 1.2*sw;
+    else P("head").a += -0.08*f;
+    X.blink = bumpT(rt, 2.95, 3.07, 3.25);
+    return spring(E, "perk", f, 90, 7);
+  }
+  function ears(P, E, sh, A, perk, wob){
+    sh.bones.forEach(function(b){
+      if (b.id.indexOf("ear") !== 0) return;
+      P(b.id).a += -0.3*perk + spring(E, "e" + b.id, -A[0]*0.03 + wob, 60, 5);
+    });
+  }
+  function tails(P, E, sh, A, wob, k){
+    k = k || 1;
+    if (sh.bix.tail != null) P("tail").a += spring(E, "tl", (-A[0]*0.05 + A[1]*0.03)*k + wob, 50, 4);
+    if (sh.bix.tail1 != null){
+      var t1 = clamp(spring(E, "t1", (-A[0]*0.04 + A[1]*0.04)*k + wob, 45, 4), -0.45, 0.45);
+      P("tail1").a += t1; P("tail2").a += clamp(spring(E, "t2", t1*0.6, 35, 4), -0.35, 0.35);
+    }
+  }
+  var CHOREO = {
+    /* four legs, each with a hip and a knee: trot, canter or scurry, set per animal */
+    gait: function(rt, R, E, sh, PO, X, parade){
+      var P = poser(PO), prm = PRM[sh.name], perk = parade ? 0 : common(rt, P, E, sh, X), i;
+      R.pvy = sh.hu/2;
+      var cr = 0, st = 0, ph, go;
+      if (parade){ ph = 2*Math.PI*rt*prm.v/prm.stride; go = 1; }
+      else {
+        cr = bumpT(rt, 5.0, 5.4, 5.75); st = bumpT(rt, 5.65, 5.85, 6.2);
+        if (rt > 5.65){ E.v += (prm.v - E.v)*Math.min(1, E.dt*(prm.acc || 2.4)); E.s += E.v*E.dt; }
+        ph = 2*Math.PI*E.s/prm.stride; go = clamp(E.v/prm.v, 0, 1);
+      }
+      var G = prm.G || [0, Math.PI, Math.PI, 0];
+      for (i = 0; i < 4; i++){
+        var q = ph + G[i];
+        P("u"+i).a = -prm.up*Math.sin(q)*go + 0.14*cr;
+        P("l"+i).a = prm.lo*Math.pow(Math.max(0, Math.cos(q)), 1.5)*go - 0.26*cr;
+      }
+      R.tx = parade ? 0 : E.s;
+      var bob = prm.one ? 0.5 - 0.5*Math.cos(ph) : 0.5 - 0.5*Math.cos(2*ph);
+      R.ty = 0.03*cr - prm.bob*bob*go;
+      R.rot = (prm.rock || 0)*Math.sin(ph + 0.4)*go;
+      R.sy = 1 - 0.06*cr + 0.04*st; R.sx = 1 + 0.04*cr - 0.02*st;
+      var pp = prm.pp != null ? prm.pp : 0.04;
+      P("pelvis").a += pp*Math.sin(ph)*go; P("chest").a += -pp*Math.sin(ph)*go;
+      if (sh.bix.neck != null) P("neck").a += 0.12*cr + (prm.nod || 0)*Math.sin(ph + 0.6)*go + (prm.low || 0)*go; else P("head").a += 0.1*cr;
+      if (prm.tilt && !parade) P("head").a += spring(E, "tilt", -prm.tilt*seg(rt, 1.9, 2.3)*(1 - seg(rt, 4.0, 4.5)), 30, 4);
+      var A = accel(E, R.tx, R.ty);
+      P("head").a += spring(E, "hl", (prm.sniff || 0.05)*Math.sin(2*ph - 0.9)*go + A[1]*0.01, 40, 7);
+      ears(P, E, sh, A, perk, 0.1*Math.cos(2*ph)*go);
+      tails(P, E, sh, A, (prm.tw != null ? prm.tw : 0.25)*Math.sin(ph)*go, prm.tk || 1);
+      if (prm.flow){ var fw = rt*2.0; P("tail1").a += prm.flow*Math.sin(fw); P("tail2").a += prm.flow*0.6*Math.sin(fw - 0.9); }
+      return parade ? 1 : 1 - seg(rt, prm.f0 || 9.4, prm.f1 || 10.4);
+    },
+    /* whale: a slow wave travels from behind the head to the flukes and grows toward the tail;
+       the head pitches against it and the whole body rides a long, gentle up-and-down path */
+    swim: function(rt, R, E, sh, PO, X, parade){
+      var P = poser(PO); if (!parade) common(rt, P, E, sh, X);
+      var t0 = 4.8, go = parade ? 1 : seg(rt, t0, t0 + 1.6), T = 2.3, wv = 2*Math.PI*rt/T, A = 0.4 + 0.6*go;
+      P("body").a += 0.035*A*Math.sin(wv + 0.5);
+      P("sp1").a = 0.09*A*Math.sin(wv - 0.6);
+      P("sp2").a = 0.15*A*Math.sin(wv - 1.3);
+      P("fluke").a = 0.32*A*Math.sin(wv - 2.1);
+      P("fluke").sy = 1 - 0.12*A*Math.abs(Math.sin(wv - 2.1));
+      P("head").a += -0.05*A*Math.sin(wv + 0.3);
+      P("flipper").a = 0.2*Math.sin(wv + 1.2) - 0.1*go;
+      R.ty = 0.018*A*Math.sin(wv + 1.9);
+      R.rot = -0.03*A*Math.sin(wv + 0.4);
+      if (!parade && rt > t0){
+        var g = rt - t0, w2 = g*0.55;
+        R.tx = 0.1*g + 0.022*g*g;
+        R.ty += -0.07*Math.sin(w2);
+        R.rot += -0.07*Math.cos(w2)*go;
+      }
+      accel(E, R.tx, R.ty);
+      return parade ? 1 : 1 - seg(rt, 9.2, 10.4);
+    },
+    /* seal: a wave runs from the shoulders to the hind flippers, growing as it goes; the head stays steady; fore flippers tucked */
+    seal: function(rt, R, E, sh, PO, X, parade){
+      var P = poser(PO); if (!parade) common(rt, P, E, sh, X);
+      var t0 = 5.0, go = parade ? 1 : seg(rt, t0, t0 + 1.4), T = 1.25, wv = 2*Math.PI*rt/T;
+      var A = (0.25 + 0.75*go)*(0.85 + 0.15*Math.sin(wv*0.5));
+      P("neck").a += 0.18*go - 0.035*A*Math.sin(wv + 0.9);
+      P("head").a += -0.05*go;
+      P("fore").a = 0.42*go + 0.05*Math.sin(rt*1.4)*(1 - go);
+      P("sp0").a = 0.045*A*Math.sin(wv);
+      P("sp1").a = 0.085*A*Math.sin(wv - 0.9);
+      P("hind").a = 0.2*A*Math.sin(wv - 1.8);
+      P("hind").sy = 1 + 0.3*go*Math.sin(wv - 1.8 + Math.PI/2);
+      R.rot = 0.04*go - 0.025*A*Math.sin(wv + 0.6);
+      R.ty = -0.05*go + 0.008*A*Math.sin(wv + 1.4);
+      if (!parade && rt > t0){ var g = rt - t0; R.tx = 0.15*g + 0.03*g*g + 0.012*go*Math.sin(wv - 0.6); }
+      accel(E, R.tx, R.ty);
+      return parade ? 1 : 1 - seg(rt, 8.2, 9.4);
+    },
+    /* snail: the foot stretches and pulls, the shell rocks a beat behind, the eye stalks wander */
+    creep: function(rt, R, E, sh, PO, X, parade){
+      var P = poser(PO), perk = parade ? 0 : common(rt, P, E, sh, X);
+      R.pvy = sh.hu/2;
+      var t0 = 5.0, go = parade ? 1 : seg(rt, t0, t0 + 0.8), T = 1.0, g = parade ? rt : Math.max(0, rt - t0), wv = 2*Math.PI*g/T;
+      P("body").sx = 1 + 0.05*Math.sin(wv)*go;
+      P("tailF").a = 0.07*Math.sin(wv - 1.0)*go;
+      P("shell").a = -0.04*Math.sin(wv - 0.6)*go + 0.02*Math.sin(rt*1.3)*(1 - go);
+      P("head").a += 0.04*Math.sin(wv + 0.6)*go;
+      P("ant1").a = 0.13*Math.sin(rt*2.1) + spring(E, "a1", -0.12*perk, 30, 4); P("ant1").sx = 1 + 0.16*perk;
+      P("ant2").a = 0.13*Math.sin(rt*1.7 + 1.3) + spring(E, "a2", 0.1*perk, 30, 4); P("ant2").sx = 1 + 0.16*perk;
+      var bl = X.blink || 0; P("ant1").sx *= 1 - 0.35*bl; P("ant2").sx *= 1 - 0.35*bl;
+      R.sy = 1 - 0.02*Math.sin(wv)*go;
+      if (!parade && rt > t0) R.tx = 0.09*g + 0.035*g*g + 0.012*Math.sin(wv)*go;
+      return parade ? 1 : 1 - seg(rt, 10.0, 10.6);
+    },
+    /* rabbit: crouch, push off with the hind legs, stretch out in the air, land front feet first, hind feet swing forward */
+    leaper: function(rt, R, E, sh, PO, X, parade){
+      var P = poser(PO), prm = PRM[sh.name], perk = parade ? 0 : common(rt, P, E, sh, X);
+      R.pvy = sh.hu/2;
+      var t0 = 1.1, pre = parade ? 0 : 0.35, g = parade ? rt : rt - t0;
+      var fB = 0, fF = 0, air = 0, p = 0, n = 0, gg = g - pre;
+      if (!parade && g < 0){ fB = fF = 0; }
+      else if (gg < 0){ fB = fF = ease(g/pre); }
+      else {
+        var cyc = gg/prm.dur; n = Math.floor(cyc); p = cyc - n;
+        fB = p < 0.3 ? 1 : p < 0.5 ? 1 - ease((p - 0.3)/0.2) : p < 0.84 ? 0 : ease((p - 0.84)/0.16);
+        fF = p < 0.25 ? 1 : p < 0.45 ? 1 - ease((p - 0.25)/0.2) : p < 0.72 ? 0 : ease((p - 0.72)/0.18);
+        air = p > 0.42 && p < 0.92 ? Math.sin(Math.PI*(p - 0.42)/0.5) : 0;
+      }
+      P("uB").a = -0.4*fB; P("lB").a = -2.1*fB;
+      P("uF").a = 0.55*fF; P("lF").a = 1.7*fF;
+      var crouch = Math.max(fB, fF);
+      R.ty = 0.03*crouch - prm.h*air;
+      R.rot = gg < 0 ? 0.03*crouch : -0.1*bumpT(p, 0.3, 0.45, 0.62) + 0.08*bumpT(p, 0.7, 0.86, 1.0);
+      R.sx = 1 + 0.03*air - 0.02*crouch; R.sy = 1 - 0.04*crouch + 0.02*air;
+      if (!parade && gg >= 0) R.tx = prm.len*(n + ease(clamp((p - 0.38)/0.58, 0, 1)));
+      var A = accel(E, R.tx, R.ty);
+      P("ears").a += 0.06*perk + spring(E, "ea", 0.22*air + A[0]*0.02, 50, 5);
+      P("head").a += -0.04*air;
+      tails(P, E, sh, A, 0.1*air, 0.6);
+      return parade ? 1 : 1 - seg(rt, 4.6, 5.3);
+    },
+    /* bee: wings blur like the hummingbird's, the body bobs, then it loops and zigzags away */
+    buzz: function(rt, R, E, sh, PO, X, parade){
+      var P = poser(PO), w = rt*46;
+      if (!parade) common(rt, P, E, sh, X, true);
+      var look = parade ? 0 : seg(rt, 2.0, 2.6)*(1 - seg(rt, 3.9, 4.4)), hov = 1 - 0.6*look;
+      P("wing1").a = -0.1 + 0.42*Math.sin(w); P("wing1").sy = 1 - 0.12*(0.5 + 0.5*Math.cos(w)); P("wing1").sx = 1 - 0.08*(0.5 + 0.5*Math.cos(w));
+      P("abdomen").a = 0.07*Math.sin(rt*3.6) + 0.025*Math.sin(rt*9);
+      P("legs").a = 0.12*Math.sin(rt*2.4); P("leg2").a = 0.1*Math.sin(rt*2.4 + 1);
+      P("ant").a = 0.12*Math.sin(rt*5.2) - 0.15*look;
+      R.ty = 0.018*Math.sin(rt*3.4)*hov; R.rot = 0.04*Math.sin(rt*2.2)*hov; R.tx = 0.012*Math.sin(rt*1.7)*hov;
+      if (parade) return 1;
+      if (rt > 4.9){
+        var u = clamp((rt - 4.9)/2.3, 0, 1);
+        R.tx += 1.7*u*u + 0.12*Math.sin(u*Math.PI*2)*(1 - u);
+        R.ty += -0.2*Math.sin(u*Math.PI*1.5) - 0.6*u*u + 0.03*Math.sin(rt*8)*u;
+      }
+      var A = accel(E, R.tx, R.ty);
+      R.rot += clamp(spring(E, "lean", -A[2]*0.04, 60, 10), -0.35, 0.35);
+      P("abdomen").a += clamp(spring(E, "ab", A[1]*0.01, 40, 6), -0.3, 0.3);
+      return 1 - seg(rt, 7.0, 7.7);
+    },
+    walk: function(rt, R, E, sh, PO, X, parade){
+      var P = poser(PO), prm = PRM[sh.name] || { v:0.2, stride:0.34 }, perk = parade ? 0 : common(rt, P, E, sh, X), i;
+      R.pvy = sh.hu/2;
+      var cr = 0, st = 0, ph, go;
+      if (parade){ ph = 2*Math.PI*rt*prm.v/prm.stride; go = 1; }
+      else {
+        cr = bumpT(rt, 5.1, 5.6, 5.95); st = bumpT(rt, 5.85, 6.05, 6.45);
+        if (rt > 5.8){
+          if (prm.pause && !E.didPause && E.s > 0.42){ E.didPause = true; E.pauseTo = rt + 0.9; }
+          var target = E.pauseTo && rt < E.pauseTo ? 0 : prm.v;
+          E.v += (target - E.v)*Math.min(1, E.dt*2.2); E.s += E.v*E.dt;
+        }
+        ph = 2*Math.PI*E.s/prm.stride; go = clamp(E.v/prm.v, 0, 1);
+      }
+      var G = [0, Math.PI, Math.PI, 0];
+      for (i = 0; i < 4; i++){
+        var q = ph + G[i];
+        P("u"+i).a = -0.22*Math.sin(q)*go + 0.14*cr;
+        P("l"+i).a = 0.38*Math.pow(Math.max(0, Math.cos(q)), 1.5)*go - 0.28*cr;
+      }
+      R.tx = parade ? 0 : E.s;
+      R.ty = 0.03*cr + 0.012*Math.cos(2*ph)*go;
+      R.sy = 1 - 0.06*cr + 0.04*st; R.sx = 1 + 0.04*cr - 0.02*st;
+      P("pelvis").a += 0.04*Math.sin(ph)*go; P("chest").a += -0.04*Math.sin(ph)*go;
+      if (sh.bix.neck != null) P("neck").a += 0.12*cr; else P("head").a += 0.1*cr;
+      var A = accel(E, R.tx, R.ty);
+      P("head").a += spring(E, "hl", 0.05*Math.sin(2*ph - 0.9)*go + A[1]*0.01, 40, 7);
+      ears(P, E, sh, A, perk, 0.1*Math.cos(2*ph)*go);
+      tails(P, E, sh, A, 0.3*Math.sin(2*ph)*go);
+      return parade ? 1 : 1 - seg(rt, 9.8, 10.8);
+    },
+    bound: function(rt, R, E, sh, PO, X, parade){
+      var P = poser(PO), perk = parade ? 0 : common(rt, P, E, sh, X), i;
+      R.pvy = sh.hu/2;
+      var cr = parade ? 0 : bumpT(rt, 5.1, 5.55, 5.7), t0 = parade ? 0 : 5.6, L = 0.75, air = 0, u = 0, n = 0;
+      if (parade || rt > t0){ var g = (rt - t0)/L; n = Math.floor(g); u = g - n; air = Math.sin(Math.PI*u); }
+      R.tx = parade ? 0 : (rt > t0 ? 0.5*(n + u) : 0);
+      R.ty = 0.04*cr - (parade ? 0.12 : 0.3)*air;
+      R.rot = (parade || rt > t0) ? -0.22*Math.cos(Math.PI*u) : 0;
+      var land = (parade || rt > t0) ? Math.pow(1 - air, 6) : 0;
+      R.sx = 1 + 0.07*air + 0.06*land + 0.05*cr; R.sy = 1 - 0.05*air - 0.08*land - 0.1*cr;
+      for (i = 0; i < 4; i++){
+        var front = i >= 2;
+        P("u"+i).a = (front ? -0.7 : 0.7)*air + 0.2*cr;
+        P("l"+i).a = (front ? 0.55 : -0.3)*air - 0.35*cr;
+      }
+      if (sh.bix.neck != null) P("neck").a += 0.15*cr - 0.1*air;
+      var A = accel(E, R.tx, R.ty);
+      ears(P, E, sh, A, perk, 0);
+      tails(P, E, sh, A, 0.2*air);
+      return parade ? 1 : 1 - seg(rt, 8.2, 9.0);
+    },
+    hop: function(rt, R, E, sh, PO, X, parade){
+      var P = poser(PO), prm = PRM[sh.name] || { len:0.3, h:0.14, dur:0.5 }, perk = parade ? 0 : common(rt, P, E, sh, X);
+      R.pvy = sh.hu/2;
+      var cr = parade ? 0 : bumpT(rt, 5.1, 5.55, 5.7), t0 = parade ? 0 : 5.6, air = 0, u = 0, n = 0, on = parade || rt > t0;
+      if (on){ var g = (rt - t0)/prm.dur; n = Math.floor(g); u = g - n; air = Math.sin(Math.PI*u); }
+      var land = on ? Math.pow(1 - air, 6) : 0;
+      R.tx = parade ? 0 : (on ? prm.len*(n + u) : 0);
+      R.ty = 0.03*cr - (parade ? 0.6 : 1)*prm.h*air;
+      R.rot = on ? -0.12*Math.cos(Math.PI*u) : 0;
+      R.sx = 1 + 0.06*land + 0.06*cr - 0.04*air; R.sy = 1 - 0.1*land - 0.12*cr + 0.07*air;
+      P("body").sx = 1 + 0.08*air;
+      P("legF").a = -0.6*air + 0.2*cr; P("legB").a = 0.6*air - 0.1*cr; P("arm").a = -0.4*air;
+      P("head").a += 0.1*cr - 0.08*air;
+      var A = accel(E, R.tx, R.ty);
+      sh.bones.forEach(function(b){ if (b.id.indexOf("ear") === 0) P(b.id).a += 0.22*perk + spring(E, "e" + b.id, A[0]*0.02 + 0.25*air, 50, 5); });
+      tails(P, E, sh, A, 0.12*air, 0.6);
+      return parade ? 1 : 1 - seg(rt, 8.6, 9.6);
+    },
+    flap: function(rt, R, E, sh, PO, X, parade){
+      var P = poser(PO); if (!parade) common(rt, P, E, sh, X, true);
+      var cr = parade ? 0 : bumpT(rt, 5.0, 5.35, 5.6), open = parade ? 1 : seg(rt, 5.25, 5.7), fl = parade ? rt*7 : Math.max(0, rt - 5.5)*7.5;
+      var beat = Math.sin(fl);
+      var fp = PRM[sh.name] || {}, lift = fp.lift || 1.25;
+      P("wing1").a = lift*open + 0.45*beat*open; P("wing2").a = 0.35*open + 0.6*Math.sin(fl - 0.9)*open;
+      if (!parade && open < 0.05){ P("wing1").a += 0.04*Math.sin(rt*2.3); }
+      R.sy = 1 - 0.08*cr; R.sx = 1 + 0.05*cr; R.pvy = sh.hu/2*(1 - open);
+      P("head").a += 0.12*cr;
+      var g = parade ? 0 : Math.max(0, rt - 5.65);
+      R.tx = parade ? 0 : 0.35*g + 0.1*g*g;
+      R.ty = 0.03*cr - (parade ? 0 : 0.22*g + 0.12*g*g) + 0.03*Math.cos(fl)*open;
+      R.rot = -0.18*open;
+      P("legs").a = -(fp.legs != null ? fp.legs : 0.6)*open;
+      var A = accel(E, R.tx, R.ty);
+      tails(P, E, sh, A, 0.08*Math.sin(fl - 1.5)*open);
+      return parade ? 1 : 1 - seg(rt, 7.6, 8.4);
+    },
+    hover: function(rt, R, E, sh, PO, X, parade){
+      var P = poser(PO), sw = E.level*0.05, w = rt*40;
+      if (!parade) common(rt, P, E, sh, X, true);
+      var look = parade ? 0 : seg(rt,2.0,2.6)*(1 - seg(rt,3.9,4.4)), hov = 1 - 0.7*look;
+      P("wing1").a = 0.45*Math.sin(w); P("wing2").a = 0.6*Math.sin(w - 1.1); P("wing3").a = P("wing2").a;
+      P("wing2").sx = P("wing3").sx = 1 - 0.18*(0.5 + 0.5*Math.cos(w));
+      R.ty = 0.016*Math.sin(rt*3.1)*hov - sw*0.25; R.rot = 0.03*Math.sin(rt*1.7)*hov;
+      R.sx = R.sy = 1 + 0.07*look; P("head").sx = 1 + 0.08*look;
+      if (parade){ P("tail1").a = 0.08*Math.sin(rt*5); return 1; }
+      var sq = bumpT(rt, 4.4, 4.65, 4.8);
+      R.sy -= 0.12*sq; R.sx += 0.08*sq; P("body").a = 0.15*sq;
+      var E1 = [0.22,-0.16], u, x, y;
+      if (rt > 4.8){
+        if (rt < 5.2){ u = 1 - Math.pow(1 - (rt - 4.8)/0.4, 3); x = 2*(1-u)*u*0.06 + u*u*E1[0]; y = 2*(1-u)*u*(-0.24) + u*u*E1[1]; }
+        else if (rt < 6.05){ x = E1[0]; y = E1[1]; }
+        else { u = Math.pow(clamp((rt - 6.05)/0.7, 0, 1), 2.2); x = (1-u)*(1-u)*E1[0] + 2*(1-u)*u*1.0 + u*u*1.9; y = (1-u)*(1-u)*E1[1] + 2*(1-u)*u*(-0.25) + u*u*(-1.2); }
+        R.tx += x; R.ty += y;
+      }
+      var sq2 = bumpT(rt, 5.8, 5.97, 6.07); R.sy -= 0.1*sq2; R.sx += 0.06*sq2;
+      var A = accel(E, R.tx, R.ty), sp = Math.hypot(A[2], A[3]);
+      var stt = spring(E, "str", clamp(sp*0.06, 0, 0.28), 120, 9);
+      P("body").sx = 1 + stt; P("body").sy *= 1 - 0.45*stt;
+      R.rot += clamp(spring(E, "lean", -A[2]*0.05, 60, 10), -0.4, 0.4);
+      var t1 = clamp(spring(E, "tail", A[0]*0.008 - A[1]*0.006, 50, 6), -0.6, 0.6) + 0.06*Math.sin(rt*5) - 0.35*sq;
+      P("tail1").a = t1; P("tail2").a = spring(E, "tail2", t1*0.8, 40, 5);
+      return 1 - seg(rt, 6.4, 6.85);
+    },
+    leap: function(rt, R, E, sh, PO, X, parade){
+      var P = poser(PO); if (!parade) common(rt, P, E, sh, X, true);
+      var wv = rt*2.2, cr = parade ? 0 : bumpT(rt, 5.0, 5.4, 5.55), t0 = 5.5, u = parade ? 0 : (rt - t0)/1.5, inAir = !parade && u > 0;
+      var sw = 1 - (inAir ? 0.7 : 0);
+      P("sp1").a = 0.06*Math.sin(wv)*sw + 0.15*cr; P("sp2").a = 0.09*Math.sin(wv - 0.7)*sw + 0.22*cr; P("fluke").a = 0.12*Math.sin(wv - 1.4)*sw + 0.2*cr;
+      P("flipper").a = 0.15*Math.sin(wv + 0.5);
+      if (parade){ R.ty = 0.03*Math.sin(rt*2.2); R.rot = 0.06*Math.sin(rt*2.2 - 1); return 1; }
+      if (inAir){
+        var x = 1.5*u, y = -0.55*Math.sin(Math.PI*Math.min(u, 1)) + (u > 1 ? 0.9*(u - 1) : 0);
+        R.tx = x; R.ty = y;
+        var dy = u < 1 ? -0.55*Math.PI*Math.cos(Math.PI*u) : 0.9;
+        R.rot = Math.atan2(dy, 1.5)*0.9;
+        P("fluke").a += 0.4*Math.sin(rt*14)*Math.max(0, 1 - u*3);
+        R.sx = 1 + 0.06*Math.sin(Math.PI*Math.min(u,1)); R.sy = 1 - 0.04*Math.sin(Math.PI*Math.min(u,1));
+      } else { R.ty = 0.012*Math.sin(rt*2.2) + 0.03*cr; R.sx = 1 + 0.04*cr; R.sy = 1 - 0.06*cr; }
+      return 1 - seg(rt, 6.6, 7.2);
+    },
+    glide: function(rt, R, E, sh, PO, X, parade){
+      var P = poser(PO); if (!parade) common(rt, P, E, sh, X);
+      var t0 = 5.2, go = parade ? 1 : seg(rt, t0, t0 + 0.8), pumpT = parade ? rt : rt - t0;
+      var idle = Math.sin(rt*1.6), pump = Math.sin(2*Math.PI*pumpT/1.6);
+      P("tail").a = 0.12*idle*(1 - go) + 0.35*pump*go;
+      P("fl1").a = 0.15*Math.sin(rt*1.6 + 1); P("fl2").a = 0.15*Math.sin(rt*1.6 + 2);
+      R.ty = 0.01*Math.sin(rt*1.1);
+      if (!parade && rt > t0){ var g = rt - t0; R.tx = 0.12*g + 0.035*(1 - Math.cos(2*Math.PI*g/1.6)); R.rot = 0.02*Math.sin(2*Math.PI*g/1.6); }
+      R.sx = 1 + 0.02*pump*go;
+      return parade ? 1 : 1 - seg(rt, 8.5, 10.0);
+    },
+    paddle: function(rt, R, E, sh, PO, X, parade){
+      var P = poser(PO); if (!parade) common(rt, P, E, sh, X);
+      var t0 = 5.1, go = parade ? 1 : seg(rt, t0, t0 + 0.6), w = 2*Math.PI*(parade ? rt : rt - t0)/1.2;
+      P("fF").a = 0.6*Math.sin(w)*go + 0.08*Math.sin(rt*1.5)*(1 - go);
+      P("fB").a = 0.45*Math.sin(w + Math.PI)*go + 0.08*Math.sin(rt*1.5 + 1)*(1 - go);
+      P("fM").a = 0.4*Math.sin(w + Math.PI/2)*go;
+      if (!parade) P("head").sx = 1 + 0.08*seg(rt,1.8,2.6)*(1 - seg(rt,3.8,4.7));
+      R.ty = 0.012*Math.sin(rt*1.3);
+      if (!parade && rt > t0){ var g = rt - t0; R.tx = 0.14*g + 0.03*(1 - Math.cos(w)); R.rot = -0.03*Math.sin(w); }
+      return parade ? 1 : 1 - seg(rt, 8.4, 9.6);
+    }
+  };
+
+  /* ---------- session ---------- */
+  function playable(id){ return !!(CATS[id] && CATS[id].art); }
+  var ORDER_A = ["hummingbird","bear","whale","bee","rabbit","fox","hedgehog","horse","snail","seal"];
+  function pickQueue(){
+    var t = tracedOf(P.current), fresh = [], seen = [];
+    ORDER_A.forEach(function(nm){ for (var i = 0; i < ANIMALS.length; i++) if (ANIMALS[i].name === nm) (t.indexOf(nm) < 0 ? fresh : seen).push(i); });
+    return fresh.concat(seen).slice(0, SESSION);
+  }
+  function freshS(){
+    var q = pickQueue();
+    return { phase:"drift", t:0, bt:0, queue:q, qi:0, shape:q[0], done:0, prog:0, target:0, pf:0, pb:0, tf:0, tb:0, lastDir:1, sky:0, skyTarget:0, time:0,
+             lastPh:"", trails:[], tStart:-1, t0:-1, times:[], hold:0, grass:0, lastTrace:0, total:0, heldT:0,
+             found:[], paradeEnd:0, still:0, recorded:false };
+  }
+
+  var SKYKEYS = SKY;
+  function skyAt(t){
+    var a = SKYKEYS[0], b = SKYKEYS[SKYKEYS.length-1], i;
+    for (i = 0; i < SKYKEYS.length-1; i++) if (t >= SKYKEYS[i].t && t <= SKYKEYS[i+1].t){ a = SKYKEYS[i]; b = SKYKEYS[i+1]; break; }
+    var k = b.t > a.t ? ease((t-a.t)/(b.t-a.t)) : 0;
+    function mix(x,y){ return [Math.round(lerp(x[0],y[0],k)), Math.round(lerp(x[1],y[1],k)), Math.round(lerp(x[2],y[2],k))]; }
+    var g = mix(a.glow, b.glow); g.push(lerp(a.glow[3], b.glow[3], k));
+    return { top:mix(a.top,b.top), mid:mix(a.mid,b.mid), bot:mix(a.bot,b.bot), glow:g, stars:lerp(a.stars,b.stars,k) };
+  }
+  function renderSky(){
+    var s = skyAt(S.sky), c = sctx;
+    c.setTransform(FS,0,0,FS,0,0);
+    var g = c.createLinearGradient(0,0,0,H);
+    g.addColorStop(0, "rgb("+s.top+")"); g.addColorStop(0.55, "rgb("+s.mid+")"); g.addColorStop(1, "rgb("+s.bot+")");
+    c.fillStyle = g; c.fillRect(0,0,W,H);
+    var hz = c.createRadialGradient(W/2, H*1.14, 0, W/2, H*1.14, H*0.55);
+    hz.addColorStop(0, "rgba("+s.glow[0]+","+s.glow[1]+","+s.glow[2]+","+s.glow[3].toFixed(3)+")");
+    hz.addColorStop(1, "rgba("+s.glow[0]+","+s.glow[1]+","+s.glow[2]+",0)");
+    c.fillStyle = hz; c.fillRect(0,0,W,H);
+    skyDrawn = S.sky; S.starA = s.stars;
+  }
+
+  function resize(){
+    var r = cv.getBoundingClientRect();
+    if (r.width < 10 || r.height < 10) return;
+    W = r.width; H = r.height; dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+    fx.width = skyC.width = Math.ceil(W*FS); fx.height = skyC.height = Math.ceil(H*FS);
+    CX = W/2; CY = H*0.52; skyDrawn = -1;
+  }
+
+  var lastDt = 1/60;
+  function complete(skipped){
+    S.E = freshE(); S.PO = {}; S.X = { blink:0 };
+    if (!skipped) HAP.done();
+    if (!skipped && S.tStart >= 0){ S.lastTrace = S.time - S.tStart; S.times.push(S.lastTrace); } else S.lastTrace = 0;
+    if (!skipped) TEL.ev("trace_done", { animal:ANIMALS[S.shape].name, position:S.done + 1, secs:Math.round(S.lastTrace*10)/10,
+      direction: S.pb > 0.02 && S.pf > 0.02 ? "both" : (S.pb > S.pf ? "backward" : "forward"),
+      held_share: S.lastTrace > 0 ? Math.min(1, Math.round((S.selfT || 0)/S.lastTrace*100)/100) : 0 });
+    S.selfT = 0;
+    S.found.push(S.shape); S.done++; S.phase = "reveal"; S.t = 0; S.prog = 1; S.target = 1; S.pf = 1; S.pb = 0;
+    markTraced(ANIMALS[S.shape].name);
+  }
+  function nextShape(){
+    TEL.ev("reveal_done", { animal:ANIMALS[S.shape].name });
+    S.qi = (S.qi + 1) % S.queue.length; S.shape = S.queue[S.qi];
+    S.phase = "drift"; S.t = 0; S.prog = 0; S.target = 0; S.pf = S.pb = S.tf = S.tb = 0; S.lastDir = 1; S.tStart = -1; S.trails.length = 0;
+  }
+  function endSession(){
+    if (S.phase === "end") return;
+    S.total = S.t0 >= 0 ? S.time - S.t0 : 0;
+    S.phase = "end"; S.t = 0; S.trails.length = 0;
+    TEL.end({ how: S.done >= SESSION ? "dawn" : "grass", total_s: Math.round(S.total), animals: S.done,
+              median_trace_s: S.times.length ? Math.round(median(S.times)*10)/10 : null, current_animal: S.done < SESSION ? ANIMALS[S.shape].name : null });
+    S.paradeEnd = S.found.length ? 0.4 + 1.3*(S.found.length - 1) + 6.5 : 0;
+    if (!S.recorded && S.found.length){ P.rings.push({ n:S.found.length, s:Math.round(S.total) }); S.recorded = true; saveP(); ringGrow = 0; }
+    openAfter();
+  }
+  function fmt(s){ var mm = Math.floor(s/60), ss = Math.round(s - mm*60); if (ss === 60){ mm++; ss = 0; } return mm + ":" + (ss < 10 ? "0" : "") + ss; }
+  function median(a){ if (!a.length) return 0; var b = a.slice().sort(function(x,y){ return x-y; }), h = b.length >> 1; return b.length % 2 ? b[h] : (b[h-1]+b[h])/2; }
+  function summary(){
+    return "Ended after " + S.done + " of " + SESSION + " shapes, " + fmt(S.total) + "." +
+           (S.times.length ? " Median trace " + median(S.times).toFixed(1) + " s." : "");
+  }
+
+  /* the traced part of the edge: forward from the start, and backward from it */
+  function tracedPath(c, rev){
+    var i;
+    c.beginPath();
+    if (rev){ c.moveTo(OX[0], OY[0]); for (i = 1; i < NP; i++) c.lineTo(OX[i], OY[i]); c.closePath(); return; }
+    var nb = Math.floor(S.pb*NP), nf = Math.floor(S.pf*NP);
+    for (i = -nb; i <= nf; i++){ var j = (i + NP) % NP; if (i === -nb) c.moveTo(OX[j], OY[j]); else c.lineTo(OX[j], OY[j]); }
+  }
+  /* ---------- frame ---------- */
+  function frame(dt){
+    var sh = ANIMALS[S.shape], i, p, k = kOf(sh);
+    S.time += dt; S.t += dt; lastDt = Math.max(1/240, Math.min(1/20, dt));
+    var held = S.phase !== "end" && !dashOpen && (keyHold || (touch.down && !touch.grass));
+    if (S.phase !== "end") S.bt += dt;
+    if (held){ S.heldT += dt; if (S.t0 < 0) S.t0 = S.time; }
+    var c = Math.floor(S.bt/CYC), bp = S.bt - c*CYC;
+    var ph = bp < IN ? "in" : "out", level = lung(bp), left = bp < IN ? IN - bp : CYC - bp;
+    if (held && ph !== S.lastPh){ S.lastPh = ph; try { if (navigator.vibrate) navigator.vibrate(ph === "in" ? 14 : 8); } catch(err){} }
+    S.hold += ((held ? 1 : 0) - S.hold) * Math.min(1, dt*10);
+    S.sky += (S.skyTarget - S.sky) * Math.min(1, dt*0.7);
+
+    var loose = 1, cloudA = 1, hintA = 0, warm = 0, lineA = 1, figA = 0, show = true, mv = null, offX = 0, revA = 1;
+    if (S.phase === "drift"){
+      var D = S.done === 0 ? 5 : 3.5;
+      offX = (1 - ease(S.t/D)) * W*0.8;
+      cloudA = clamp(S.t/1.5, 0, 1);
+      hintA = clamp((S.t - (D-1.8))/1.8, 0, 1);
+      if (S.t >= D){ S.phase = "trace"; S.t = 0; }
+    } else if (S.phase === "trace"){
+      hintA = 1; loose = 1 - 0.62*S.prog;
+    } else if (S.phase === "reveal"){
+      var g = ease(S.t/1.0);
+      loose = 0.38*(1-g); warm = g; figA = ease((S.t - 0.25)/0.8); lineA = 1 - figA;
+      if (!S.E) S.E = freshE();
+      S.E.dt = Math.max(1/240, Math.min(1/20, dt)); S.E.level = level;
+      S.PO = {}; S.X = { blink:0 };
+      mv = { tx:0, ty:0, rot:0, sx:1, sy:1, pvx:0, pvy:0, tt:null };
+      revA = reduce ? 1 - clamp((S.t - 6)/1, 0, 1) : CHOREO[sh.kind](S.t, mv, S.E, sh, S.PO, S.X, false);
+      if (reduce){ S.PO = {}; mv = null; }
+      cloudA = revA;
+      if (S.t > 2.8) S.skyTarget = S.done/SESSION;
+      if (S.t > (reduce ? 7.2 : sh.end)){ if (S.done >= SESSION){ TEL.ev("reveal_done", { animal:ANIMALS[S.shape].name }); S.phase = "dawn"; S.t = 0; } else nextShape(); }
+    } else { show = false; }
+
+    var breathA = 1, bsc = 1, puffR = 1;
+    var sw = strength*(2*level - 1); bsc = 1 + 0.10*sw; breathA = 1 + 0.2*sw; puffR = 1 + 0.10*strength*level;
+
+    if (mv) setM(sh, k, CX + mv.tx*k, CY + mv.ty*k, mv); else setM(sh, k, CX + offX, CY, null);
+    poseMats(sh, S.phase === "reveal" && S.PO ? S.PO : ZPO);
+    if (show) for (i = 0; i < NP; i++){ sfpt(sh, sh.wO[i], sh.px[i], sh.py[i]); OX[i] = Q[0]; OY[i] = Q[1]; }
+
+    /* trace: only the outer edge counts; it can go either way round from the start, and never runs ahead of the finger */
+    if (S.phase === "trace"){
+      var cap = tol*Math.max(1, W/320), far = false, dx, dy2, d2, best = -1, win = Math.round(NP*0.05);
+      var fF = Math.max(Math.floor(S.pf*NP), Math.floor(S.tf*NP)), fB = Math.max(Math.floor(S.pb*NP), Math.floor(S.tb*NP));
+      if (touch.down && !touch.grass && !dashOpen){
+        var bdF = cap*cap, bdB = cap*cap, bF = -1, bB = -1, lim = NP - fB;
+        for (i = Math.max(0, fF - 2); i <= Math.min(lim, fF + win); i++){ var jf = i % NP; dx = OX[jf]-touch.x; dy2 = OY[jf]-touch.y; d2 = dx*dx + dy2*dy2; if (d2 < bdF){ bdF = d2; bF = i; } }
+        lim = NP - fF;
+        for (i = Math.max(0, fB - 2); i <= Math.min(lim, fB + win); i++){ var jb = (NP - i) % NP; dx = OX[jb]-touch.x; dy2 = OY[jb]-touch.y; d2 = dx*dx + dy2*dy2; if (d2 < bdB){ bdB = d2; bB = i; } }
+        if (bF >= 0 && (bB < 0 || bdF <= bdB)){ best = bF; if (bF > fF){ S.tf = Math.max(S.tf, bF/NP); S.lastDir = 1; } }
+        else if (bB >= 0){ best = bB; if (bB > fB){ S.tb = Math.max(S.tb, bB/NP); S.lastDir = -1; } }
+        if (best < 0){
+          var md = 1e9; for (i = 0; i < NP; i += 4){ dx = OX[i]-touch.x; dy2 = OY[i]-touch.y; d2 = dx*dx + dy2*dy2; if (d2 < md) md = d2; }
+          far = md > cap*cap*4.8;
+        }
+      }
+      S.still = (keyHold || (held && best < 0 && far)) ? S.still + dt : 0;
+      var rate = 1/minShape;
+      if (S.tf > S.pf) S.pf = Math.min(S.tf, S.pf + Math.min((S.tf - S.pf)/0.07, rate)*dt);
+      if (S.tb > S.pb) S.pb = Math.min(S.tb, S.pb + Math.min((S.tb - S.pb)/0.07, rate)*dt);
+      if (S.tf <= S.pf && S.tb <= S.pb && (keyHold || S.still > 1)){ S.pf += dt/(NB*CYC); S.tf = S.pf; S.lastDir = 1; S.selfT = (S.selfT || 0) + dt; }
+      S.prog = Math.min(1, S.pf + S.pb);
+      if (S.prog > 0.002 && S.tStart < 0){ S.tStart = S.time; TEL.ev("trace_start", { animal:ANIMALS[S.shape].name, position:S.done + 1 }); }
+      if (S.prog >= 1 - 2/NP) complete(false);
+    }
+
+    var gT = S.phase === "end" ? 0 : S.phase === "dawn" ? 1 : (S.phase === "drift" && S.done === 0) ? 0 : 0.6;
+    if (S.phase === "dawn" && S.t > 3.4) endSession();
+    S.grass += (gT - S.grass) * Math.min(1, dt*1.6);
+    var day = 0;   /* the sky stays dark enough for light outlines and clouds */
+
+    /* ---- draw: sky ---- */
+    if (Math.abs(S.sky - skyDrawn) > 0.004) renderSky();
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    ctx.drawImage(skyC, 0, 0, W, H);
+    if (S.starA > 0.02){
+      ctx.fillStyle = "#e8eefc";
+      for (i = 0; i < STARS.length; i++){ p = STARS[i]; ctx.globalAlpha = p.a*S.starA; ctx.fillRect(p.x*W, p.y*H, p.z, p.z); }
+      ctx.globalAlpha = 1;
+    }
+
+    /* ---- soft layer: cloud, glow, wisps ---- */
+    fctx.setTransform(1,0,0,1,0,0); fctx.clearRect(0,0,fx.width,fx.height);
+    fctx.setTransform(FS,0,0,FS,0,0); fctx.globalCompositeOperation = "source-over";
+    var n = S.phase === "reveal" ? NP : Math.floor(S.prog*NP) + 1, revP = S.phase === "reveal";
+    if (show){
+      var wob = reduce ? 0 : (0.3 + loose), k0 = M.k; M.k = k0*bsc;
+      var pA = S.phase === "reveal" ? 1 - 0.45*figA : 1;
+      for (i = 0; i < sh.puffs.length; i++){
+        p = sh.puffs[i];
+        sfpt(sh, p.w, p.ux + p.jx*loose, p.uy + p.jy*loose);
+        var x = Q[0] + Math.sin(S.time*p.sp + p.ph)*5*wob, y = Q[1] + Math.cos(S.time*p.sp*0.8 + p.ph)*3*wob;
+        var r = p.r*k0*puffR*(1 - 0.25*(1-loose)), a = p.a*cloudA*breathA*pA;
+        if (warm < 1){ fctx.globalAlpha = Math.min(1, a*(1-warm)); fctx.drawImage(PCOOL, x-r, y-r, r*2, r*2); }
+        if (warm > 0){ fctx.globalCompositeOperation = "lighter"; fctx.globalAlpha = Math.min(1, a*warm*0.42); fctx.drawImage(PWARM, x-r*0.72, y-r*0.72, r*1.44, r*1.44); fctx.globalCompositeOperation = "source-over"; }
+      }
+      M.k = k0; fctx.globalAlpha = 1;
+      if (n > 1){
+        fctx.globalCompositeOperation = "lighter"; fctx.lineJoin = "round"; fctx.lineCap = "round";
+        var col = S.phase === "reveal" ? "255,241,216" : "236,241,250";
+        tracedPath(fctx, revP);
+        fctx.lineWidth = 8; fctx.strokeStyle = "rgba("+col+","+(0.12*revA).toFixed(3)+")"; fctx.stroke();
+        fctx.lineWidth = 4.5; fctx.strokeStyle = "rgba("+col+","+(0.28*revA).toFixed(3)+")"; fctx.stroke();
+        fctx.globalCompositeOperation = "source-over";
+      }
+      /* spots and filled patches are clouds that gather with the face */
+      var spA = S.phase === "trace" ? ease((S.prog - 0.88)/0.09) : S.phase === "reveal" ? revA : 0;
+      if (spA > 0 && sh.spots.length) drawSpots(sh, spA, level, warm);
+      /* glow behind the face and the creature */
+      if (S.phase === "reveal" && mv && S.t > 1.2 && !reduce && revA > 0.05 && S.trails.length < 70){
+        for (var k2 = 0; k2 < 2; k2++){
+          var oi = (Math.random()*NP)|0;
+          S.trails.push({ x:OX[oi], y:OY[oi], vx:-20 + rnd(-8,8), vy:rnd(-3,10), life:0, max:rnd(1.2,2.2), r:rnd(5,12) });
+        }
+      }
+    }
+    /* the ending: everything found walks, flies or swims by */
+    var pk, pa;
+    if (S.phase === "end" && !dashOpen){
+      for (pk = 0; pk < S.found.length; pk++){
+        pa = paradeSet(pk); if (pa <= 0) continue;
+        var psh = ANIMALS[S.found[pk]];
+        for (i = 0; i < psh.puffs.length; i += 4){
+          p = psh.puffs[i]; sfpt(psh, p.w, p.ux, p.uy);
+          var pr = p.r*M.k*0.8; fctx.globalAlpha = Math.min(1, p.a*0.6*pa); fctx.drawImage(PWARM, Q[0]-pr, Q[1]-pr, pr*2, pr*2);
+        }
+        fctx.globalAlpha = 1;
+        if (psh.spots.length) drawSpots(psh, pa, level, 1);
+        for (i = 0; i < NP; i++){ sfpt(psh, psh.wO[i], psh.px[i], psh.py[i]); OX[i] = Q[0]; OY[i] = Q[1]; }
+        fctx.globalCompositeOperation = "lighter"; fctx.lineJoin = "round";
+        fctx.beginPath(); fctx.moveTo(OX[0], OY[0]); for (i = 1; i < NP; i++) fctx.lineTo(OX[i], OY[i]); fctx.closePath();
+        fctx.lineWidth = 5; fctx.strokeStyle = "rgba(255,241,216," + (0.22*pa*(1 - day)).toFixed(3) + ")"; fctx.stroke();
+        fctx.globalCompositeOperation = "source-over";
+      }
+    }
+    if (S.trails.length){
+      fctx.globalCompositeOperation = "lighter";
+      for (i = S.trails.length-1; i >= 0; i--){
+        var tr = S.trails[i]; tr.life += dt;
+        if (tr.life > tr.max){ S.trails.splice(i,1); continue; }
+        tr.x += tr.vx*dt; tr.y += tr.vy*dt;
+        var rr0 = tr.r*(1 + 0.8*tr.life);
+        fctx.globalAlpha = 0.2*(1 - tr.life/tr.max); fctx.drawImage(PWARM, tr.x-rr0, tr.y-rr0, rr0*2, rr0*2);
+      }
+      fctx.globalAlpha = 1; fctx.globalCompositeOperation = "source-over";
+    }
+    ctx.drawImage(fx, 0, 0, W, H);
+
+    /* ---- crisp layer ---- */
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    if (show && hintA > 0 && S.phase !== "reveal"){
+      ctx.setLineDash([1.5,5.5]); ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(OX[0], OY[0]); for (i = 1; i < NP; i++) ctx.lineTo(OX[i], OY[i]); ctx.closePath();
+      ctx.strokeStyle = "rgba(232,238,250,"+(0.36*hintA).toFixed(3)+")"; ctx.stroke();
+      if (S.phase === "trace"){
+        var L8 = Math.round(NP*0.08), f0 = Math.floor(S.pf*NP), b0 = Math.floor(S.pb*NP), room = NP - f0 - b0, j8;
+        ctx.strokeStyle = "rgba(240,244,252,0.6)";
+        ctx.beginPath(); for (i = 0; i <= Math.min(L8, room); i++){ j8 = (f0 + i) % NP; if (i) ctx.lineTo(OX[j8], OY[j8]); else ctx.moveTo(OX[j8], OY[j8]); } ctx.stroke();
+        ctx.beginPath(); for (i = 0; i <= Math.min(L8, room); i++){ j8 = (NP - b0 - i + NP) % NP; if (i) ctx.lineTo(OX[j8], OY[j8]); else ctx.moveTo(OX[j8], OY[j8]); } ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+    if (show && n > 1){
+      tracedPath(ctx, revP);
+      ctx.lineWidth = S.phase === "reveal" ? 1.95 : 1.35;
+      var oc = S.phase === "reveal" ? (day > 0.5 ? "38,52,86" : "255,248,236") : "244,247,252";
+      ctx.strokeStyle = "rgba(" + oc + "," + (S.phase === "reveal" ? 0.95*revA : 0.92).toFixed(3) + ")";
+      ctx.stroke();
+    }
+    /* the face, once the edge is nearly done */
+    if (show && S.phase === "trace"){
+      var iA = ease((S.prog - 0.88)/0.09);
+      if (iA > 0) drawInside(ctx, sh, ZX, iA*0.95, day > 0.5 ? "38,52,86" : "255,248,236");
+    }
+    /* the creature itself */
+    if (show && S.phase === "reveal" && figA > 0){
+      drawInside(ctx, sh, S.X || ZX, 0.95*revA, day > 0.5 ? "38,52,86" : "255,248,236");
+    }
+    if (S.phase === "end" && !dashOpen){
+      for (pk = 0; pk < S.found.length; pk++){
+        pa = paradeSet(pk); if (pa <= 0) continue;
+        var qsh = ANIMALS[S.found[pk]];
+        for (i = 0; i < NP; i++){ sfpt(qsh, qsh.wO[i], qsh.px[i], qsh.py[i]); OX[i] = Q[0]; OY[i] = Q[1]; }
+        ctx.beginPath(); ctx.moveTo(OX[0], OY[0]); for (i = 1; i < NP; i++) ctx.lineTo(OX[i], OY[i]); ctx.closePath();
+        ctx.lineWidth = 1.65; ctx.strokeStyle = "rgba(" + (day > 0.5 ? "38,52,86" : "255,248,236") + "," + (0.95*pa).toFixed(3) + ")"; ctx.stroke();
+        drawInside(ctx, qsh, ZX, 0.95*pa, day > 0.5 ? "38,52,86" : "255,248,236");
+      }
+    }
+
+    var idle = 0.5 + 0.5*Math.sin(S.time*2.2);
+    if (S.phase === "trace"){
+      var hi = S.lastDir < 0 ? (NP - Math.floor(S.pb*NP)) % NP : Math.floor(S.pf*NP) % NP, lr = 11 + 5*idle*(1-S.hold);
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = 0.95; ctx.drawImage(LIGHT, OX[hi]-lr, OY[hi]-lr, lr*2, lr*2); ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(OX[hi], OY[hi], 2.6, 0, Math.PI*2); ctx.fillStyle = "rgba(255,255,255,0.95)"; ctx.fill();
+      ctx.globalCompositeOperation = "source-over";
+    }
+    if (S.hold > 0.02 && touch.down && !touch.grass && !dashOpen){
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = 0.16*S.hold; ctx.drawImage(LIGHT, touch.x-46, touch.y-46, 92, 92);
+      ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
+    }
+    /* "breathe" stays; "in" and "out" fade with each phase */
+    if (S.phase !== "end" && !dashOpen){
+      var dark = 0, tc = Math.round(lerp(240,26,dark)) + "," + Math.round(lerp(244,38,dark)) + "," + Math.round(lerp(252,70,dark));
+      var pl = bp < IN ? IN : OUT, pt = bp < IN ? bp : bp - IN;
+      var wa = clamp(pt/0.9, 0, 1) * clamp((pl - pt)/0.9, 0, 1);
+      var fsz = Math.round(Math.min(40, W*0.11));
+      ctx.font = 'italic ' + fsz + 'px "EB Garamond", Georgia, serif'; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+      S.textY = Math.max(H*0.1, CY - H*0.21 - fsz*1.25);   /* one place for every animal: just above the tallest one */
+      var wB = ctx.measureText("breathe ").width, wO = ctx.measureText("out").width, x0 = (W - wB - wO)/2, ty = S.textY;
+      ctx.fillStyle = "rgba(" + tc + ",0.62)"; ctx.fillText("breathe", x0, ty);
+      ctx.fillStyle = "rgba(" + tc + "," + (0.9*wa).toFixed(3) + ")"; ctx.fillText(ph, x0 + wB, ty);
+    }
+    if (S.grass > 0.01 && !dashOpen){
+      var gx = W/2, gy = H - 44, sk = clamp(S.sky, 0, 1);
+      var gc = "255,255,255";
+      var pulse = S.phase === "dawn" ? 0.82 + 0.18*idle : 1;
+      ctx.strokeStyle = "rgba("+gc+","+(S.grass*pulse).toFixed(3)+")"; ctx.lineWidth = 2.2;
+      var BL = [[-15,15,-10],[-8,25,-5],[0,31,1],[8,24,6],[15,14,11]];
+      for (i = 0; i < BL.length; i++){
+        var swy = reduce ? 0 : Math.sin(S.time*1.3 + i*0.9)*1.6;
+        ctx.beginPath(); ctx.moveTo(gx + BL[i][0]*0.55, gy);
+        ctx.quadraticCurveTo(gx + BL[i][0]*0.7, gy - BL[i][1]*0.6, gx + BL[i][0] + BL[i][2]*0.4 + swy, gy - BL[i][1]);
+        ctx.stroke();
+      }
+      ctx.font = '12px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "rgba(255,255,255," + (0.9*S.grass*pulse).toFixed(3) + ")"; ctx.fillText("End session", gx, H - 22);
+      ctx.textAlign = "left";
+    }
+
+    /* reviewer readout */
+    var msg, nm = sh.name.charAt(0).toUpperCase() + sh.name.slice(1);
+    if (dashOpen) msg = "Progress dashboard.";
+    else if (S.phase === "drift") msg = S.done === 0 ? "Drift. Nothing is asked yet." : "The next cloud drifts in.";
+    else if (S.phase === "trace"){
+      if (held) msg = "<b>" + nm + ", " + (S.done+1) + " of " + SESSION + "</b> · " + Math.round(S.prog*100) + "% · breath: " + ph + " · " + Math.ceil(left) + " s";
+      else if (S.prog > 0.01) msg = nm + " " + Math.round(S.prog*100) + "%. It waits. Breath: " + ph;
+      else msg = "Trace the edge from the light. Breath: " + ph + " · " + Math.ceil(left) + " s";
+    }
+    else if (S.phase === "reveal") msg = (S.lastTrace > 0 ? "<b>Traced in " + S.lastTrace.toFixed(1) + " s.</b> " : "") + nm + " comes to life (" + sh.kind + ").";
+    else if (S.phase === "dawn") msg = "Dawn. Touch the grass to finish.";
+    else msg = "<b>" + summary() + "</b> Tap to skip to the dashboard.";
+    if (readout && msg !== readout._m){ readout._m = msg; readout.innerHTML = msg; }
+    if (dashOpen) drawRings();
+  }
+
+  function drawSpots(sh, a, level, warm){
+    for (var j = 0; j < sh.spots.length; j++){
+      var sp = sh.spots[j]; sfpt(sh, sp.w, sp.x, sp.y);
+      var r = Math.max(3, sp.r*M.k*(1.7 + 0.25*level)*(0.6 + 0.4*a));
+      fctx.globalAlpha = Math.min(1, 0.75*a); fctx.drawImage(warm > 0.5 ? PWARM : PCOOL, Q[0]-r, Q[1]-r, r*2, r*2);
+      fctx.globalAlpha = Math.min(1, 0.35*a); fctx.drawImage(LIGHT, Q[0]-r*0.6, Q[1]-r*0.6, r*1.2, r*1.2);
+    }
+    fctx.globalAlpha = 1;
+  }
+
+  function paradeSet(kk){
+    var sh = ANIMALS[S.found[kk]], lt = S.t - 0.4 - kk*1.3, dur = 6.5;
+    if (lt <= 0 || lt >= dur) return 0;
+    var u = lt/dur, k = kOf(sh)*0.4;
+    if (sh._pt !== S.t || !sh._mv){
+      var E = sh.PE; E.dt = lastDt; E.level = 0.5;
+      sh._PO = {}; sh._mv = { tx:0, ty:0, rot:0, sx:1, sy:1, pvx:0, pvy:0, tt:null };
+      if (!reduce) CHOREO[sh.kind](lt + 1, sh._mv, E, sh, sh._PO, ZX, true);
+      sh._pt = S.t;
+    }
+    var mv = sh._mv, cx = -k*0.7 + u*(W + k*1.4), cy = H*(0.3 + 0.42*((kk*0.618) % 1)) + mv.ty*k;
+    setM(sh, k, cx, cy, mv); poseMats(sh, sh._PO);
+    return clamp(lt/0.6, 0, 1) * clamp((dur - lt)/0.6, 0, 1);
+  }
+
+  /* ---------- after the session: today's animals, the collection, one animal up close ---------- */
+  var uiOpen = false, dashOpen = false, ringGrow = 1, cameFromAfter = false;
+  var elAfter = document.getElementById("after"), elColl = document.getElementById("coll"), elCard = document.getElementById("card");
+  var agC = document.getElementById("agWalk"), cardC = document.getElementById("cardC"), ringsC = document.getElementById("rings");
+  var TX = new Float32Array(NP), TY = new Float32Array(NP), INK = "255,248,236";
+  var ROSTER = ["hummingbird","bear","whale","bee","rabbit","fox","hedgehog","horse","snail","seal"];
+  var REG = ["americas","asia","africa","australia","rare","fantasy"];
+  function byName(n){ for (var i = 0; i < ANIMALS.length; i++) if (ANIMALS[i].name === n) return ANIMALS[i]; return null; }
+  function title(n){ return n.charAt(0).toUpperCase() + n.slice(1); }
+  function fitCanvas(c){
+    var r = c.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1), w = Math.max(1, Math.round(r.width*d)), h = Math.max(1, Math.round(r.height*d));
+    if (c.width !== w || c.height !== h){ c.width = w; c.height = h; }
+    return { w:r.width, h:r.height, d:d };
+  }
+  /* one figure: the whole outline or part of it, a soft glow, dot eyes */
+  function drawFigure(c, sh, cx, cy, k, PO, mv, o){
+    o = o || {};
+    if (mv) setM(sh, k, cx + mv.tx*k, cy + mv.ty*k, mv); else setM(sh, k, cx, cy, null);
+    poseMats(sh, PO || ZPO);
+    var i, n = o.prog == null ? NP : Math.floor(clamp(o.prog, 0, 1)*NP), a = o.a == null ? 1 : o.a, col = "rgba(" + INK + "," + a.toFixed(3) + ")";
+    for (i = 0; i < NP; i++){ sfpt(sh, sh.wO[i], sh.px[i], sh.py[i]); TX[i] = Q[0]; TY[i] = Q[1]; }
+    if (n > 1){
+      c.lineJoin = "round"; c.lineCap = "round"; c.lineWidth = o.lw || 2; c.strokeStyle = col;
+      c.beginPath(); c.moveTo(TX[0], TY[0]); for (i = 1; i < Math.min(n, NP); i++) c.lineTo(TX[i], TY[i]); if (n >= NP) c.closePath();
+      if (o.glow){ c.save(); c.shadowColor = "rgba(255,214,160," + (0.75*a).toFixed(3) + ")"; c.shadowBlur = o.glow; c.stroke(); c.restore(); }
+      c.stroke();
+      if (o.head && n < NP){
+        var hx = TX[n-1], hy = TY[n-1], rr = (o.lw || 2)*5;
+        c.save(); c.globalCompositeOperation = "lighter"; c.drawImage(LIGHT, hx - rr, hy - rr, rr*2, rr*2); c.restore();
+      }
+    }
+    if (o.eyes > 0) drawInside(c, sh, o.X || ZX, Math.min(1, o.eyes)*a, INK);
+  }
+  /* in the line-up everyone moves at one pace, with legs matched to it so nobody slides */
+  var PV = 0.3;
+  function paradeT(sh, t){
+    var prm = PRM[sh.name] || {};
+    if (sh.kind === "walk" || sh.kind === "gait") return t*PV/(prm.v || 0.2);
+    if (sh.kind === "hop" || sh.kind === "leaper") return t*PV*(prm.dur || 0.5)/(prm.len || 0.3);
+    return t;
+  }
+  function stepParade(sh, st, dt){
+    st.t += dt; st.E.dt = Math.max(1/240, Math.min(1/20, dt || 1/60)); st.E.level = 0.5;
+    st.PO = {}; st.mv = { tx:0, ty:0, rot:0, sx:1, sy:1, pvx:0, pvy:0, tt:null };
+    if (!reduce) CHOREO[sh.kind](paradeT(sh, st.t) + 1, st.mv, st.E, sh, st.PO, ZX, true);
+  }
+  function blend(st, f){
+    for (var id in st.PO){ var p = st.PO[id]; p.a *= f; p.sx = 1 + (p.sx - 1)*f; p.sy = 1 + (p.sy - 1)*f; p.dx *= f; p.dy *= f; }
+    var m = st.mv; m.tx *= f; m.ty *= f; m.rot *= f; m.sx = 1 + (m.sx - 1)*f; m.sy = 1 + (m.sy - 1)*f;
+  }
+  function show(el){
+    [elAfter, elColl].forEach(function(e){ if (e) e.hidden = e !== el; });
+    uiOpen = !!el; dashOpen = uiOpen; touch.down = false; keyHold = false;
+    var sb = document.getElementById("snd"); if (sb) sb.hidden = !!el;
+  }
+  function closeDash(){ closeCard(); show(null); }
+
+  /* haptics: Android vibrates; iPhone (iOS 18 Safari) gets a light tick from a hidden switch, only inside a tap */
+  var HAP = (function(){
+    var sw = null, pending = false, canVib = !!navigator.vibrate;
+    function tickIOS(){
+      try {
+        if (!sw){ sw = document.createElement("label"); sw.setAttribute("aria-hidden", "true"); sw.style.cssText = "position:fixed;left:-200px;top:0;opacity:0;pointer-events:none";
+          var inp = document.createElement("input"); inp.type = "checkbox"; inp.setAttribute("switch", ""); inp.tabIndex = -1; sw.appendChild(inp); document.body.appendChild(sw); }
+        sw.click();
+      } catch(e){}
+    }
+    function vib(p){ try { navigator.vibrate(p); } catch(e){} }
+    return {
+      tick:function(){ if (canVib) vib(8); else tickIOS(); },
+      done:function(){ if (canVib) vib([14, 70, 24]); else pending = true; },
+      breath:function(){ if (canVib) vib(6); },
+      release:function(){ if (pending){ pending = false; tickIOS(); setTimeout(tickIOS, 90); } }
+    };
+  })();
+  ["agBack","agNext","colBack","colDone","cardX"].forEach(function(id){ var b = document.getElementById(id); if (b) b.addEventListener("pointerdown", function(){ HAP.tick(); }); });
+
+  /* screen 6: after the grass. At most three in view: one whole in the middle, the neighbours cut off at the edges.
+     The count goes up as each animal arrives. */
+  var AG = { list:[], t:0, st:{}, shown:0 }, agNum = document.getElementById("agNum"), agSub = document.getElementById("agSub"), AGV = 0.42;
+  function openAfter(){
+    var n = S.found.length;
+    document.getElementById("agTitle").textContent = n ? "Great job" : "Rest well";
+    AG.list = S.found.map(function(i){ return ANIMALS[i]; }); AG.t = 0; AG.st = {}; AG.shown = 0;
+    if (n){ agNum.textContent = "0"; agSub.classList.remove("on"); }
+    else { agNum.textContent = ""; document.getElementById("agWord").textContent = "No animals this time"; agSub.classList.add("on"); }
+    agC.style.visibility = n ? "visible" : "hidden";
+    show(elAfter);
+  }
+  function setCount(c){
+    AG.shown = c; agNum.textContent = c;
+    document.getElementById("agWord").textContent = c === 1 ? " animal today" : " animals today";
+    agSub.classList.add("on"); agNum.classList.remove("pop"); void agNum.offsetWidth; agNum.classList.add("pop");
+  }
+  function drawAfter(dt){
+    var n = AG.list.length; if (!n) return;
+    var f = fitCanvas(agC), c = agC.getContext("2d");
+    AG.t += dt;
+    c.setTransform(f.d, 0, 0, f.d, 0, 0); c.clearRect(0, 0, f.w, f.h);
+    var k = Math.min(f.w*0.5, f.h*1.1), sp = n === 1 ? f.w + k*1.2 : Math.max(f.w*0.58, k*1.15), v = AGV*k, x0 = f.w*0.32, base = f.h*0.84;
+    var jMax = Math.floor((x0 + v*AG.t + k)/sp), seen = 0;
+    for (var j = jMax; j >= 0; j--){
+      var x = x0 + v*AG.t - j*sp;
+      if (x > f.w + k*0.7){ delete AG.st[j]; continue; }
+      if (x < -k*0.7) continue;
+      var sh = AG.list[j % n], st = AG.st[j] || (AG.st[j] = { E:freshE(), t:0 }), kk = Math.min(k, f.h*0.66/sh.hu);
+      stepParade(sh, st, dt*AGV/PV);
+      var fly = sh.kind === "hover" || sh.kind === "buzz", cy = fly ? f.h*0.42 : base - sh.hu/2*kk;
+      drawFigure(c, sh, x, cy, kk, st.PO, st.mv, { lw:2, glow:9, eyes:1 });
+      if (j < n && x > k*0.15) seen = Math.max(seen, j + 1);
+    }
+    if (seen > AG.shown) setCount(seen);
+  }
+
+  /* screen 7: collections */
+  var thumbs = [];
+  function openColl(fromAfter){ cameFromAfter = !!fromAfter; renderColl(); show(elColl); }
+  function renderColl(){
+    var nr = P.rings.length;
+    document.getElementById("calmN").textContent = nr ? nr + (nr === 1 ? " session" : " sessions") : "No rings yet";
+    document.getElementById("calmS").textContent = nr ? "One ring per session" : "A ring grows each time you finish";
+    var box = document.getElementById("regions"); box.innerHTML = ""; thumbs = [];
+    REG.forEach(function(id, ri){
+      var cat = CATS[id], open = ri < P.open && playable(id), t = tracedOf(id);
+      var sec = document.createElement("section"); sec.className = "reg" + (open ? "" : " locked");
+      sec.innerHTML = '<div class="rtop"><h3>' + cat.name + '</h3><span>' + (open ? t.length + " of " + PER_CAT : "Opens after " + CATS[REG[ri - 1]].name) + '</span></div><div class="grid"></div>';
+      var g = sec.querySelector(".grid");
+      for (var j = 0; j < PER_CAT; j++){
+        var nm = open ? ROSTER[j] : null, done = !!nm && t.indexOf(nm) >= 0;
+        var cell = document.createElement(done ? "button" : "div"); cell.className = "cell" + (done ? " traced" : "");
+        if (nm){ var tc = document.createElement("canvas"); cell.appendChild(tc); thumbs.push([tc, nm, done]); }
+        if (done){ cell.type = "button"; cell.setAttribute("aria-label", "Open " + title(nm)); cell.addEventListener("click", (function(nm){ return function(){ HAP.tick(); openCard(nm); }; })(nm)); }
+        else if (nm){ cell.setAttribute("role", "img"); cell.setAttribute("aria-label", title(nm) + ", not traced yet"); }
+        g.appendChild(cell);
+      }
+      box.appendChild(sec);
+    });
+    requestAnimationFrame(drawThumbs);
+  }
+  function drawThumbs(){
+    thumbs.forEach(function(q){
+      var c = q[0], f = fitCanvas(c), x = c.getContext("2d"), sh = byName(q[1]);
+      x.setTransform(f.d, 0, 0, f.d, 0, 0); x.clearRect(0, 0, f.w, f.h);
+      drawFigure(x, sh, f.w/2, f.h/2, Math.min(f.w*0.8, f.h*0.8/sh.hu), null, null, { lw:1.2, eyes:1, a:q[2] ? 1 : 0.24 });
+    });
+  }
+
+  /* the animal card: it traces itself, then walks out and back in, on a loop */
+  var SHARE_ON = false;
+  var CARD = null, cardSh = null, cardPNG = null, cardGIF = null, gifBusy = false, gifWant = false;
+  function newRun(sh, W, H){
+    var k = Math.min(W*0.6, H*0.6/sh.hu), V = 0.34;
+    return { sh:sh, t:0, st:{ E:freshE(), t:0 }, k:k, cx:W/2, cy:H*0.52, V:V, W:W, H:H, TR:2.6, H1:1.0, WD:(W + k*1.4)/(V*k), H2:0.8, X:{ blink:0 } };
+  }
+  function runLen(r){ return r.TR + r.H1 + r.WD + r.H2; }
+  function runDraw(c, r, dt, o){
+    r.t += dt;
+    var t = r.t % runLen(r), sh = r.sh, w0 = r.TR + r.H1, w1 = w0 + r.WD;
+    if (t < r.TR){ var p = ease(t/r.TR); drawFigure(c, sh, r.cx, r.cy, r.k, null, null, { prog:p, lw:o.lw, glow:o.glow, eyes:ease((p - 0.86)/0.12), head:true }); return; }
+    if (t < w0 || t >= w1){
+      r.X.blink = t < w0 ? bumpT(t - r.TR, 0.35, 0.47, 0.65) : 0;
+      drawFigure(c, sh, r.cx, r.cy, r.k, null, null, { lw:o.lw, glow:o.glow, eyes:1, X:r.X }); return;
+    }
+    var u = t - w0; stepParade(sh, r.st, dt);
+    blend(r.st, ease(Math.min(1, u/0.4, (r.WD - u)/0.4)));
+    var x = r.cx + r.V*r.k*u; if (x > r.W + r.k*0.7) x -= r.W + r.k*1.4;
+    drawFigure(c, sh, x, r.cy, r.k, r.st.PO, r.st.mv, { lw:o.lw, glow:o.glow, eyes:1 });
+  }
+  function drawCard(dt){
+    if (!cardSh) return;
+    var f = fitCanvas(cardC), c = cardC.getContext("2d");
+    if (!CARD || CARD.W !== f.w || CARD.H !== f.h) CARD = newRun(cardSh, f.w, f.h);
+    c.setTransform(f.d, 0, 0, f.d, 0, 0); c.clearRect(0, 0, f.w, f.h);
+    runDraw(c, CARD, dt, { lw:2.4, glow:10 });
+  }
+  var cStat = document.getElementById("cStat"), cShare = document.getElementById("cShare"), cSave = document.getElementById("cSave");
+  function openCard(nm){
+    cardSh = byName(nm); CARD = null; cardPNG = null; cardGIF = null; gifWant = false;
+    document.getElementById("cName").textContent = title(nm);
+    document.getElementById("cMeta").textContent = "Americas · traced";
+    cStat.textContent = ""; cShare.textContent = "Share GIF"; cShare.disabled = !SHARE_ON; cSave.disabled = !SHARE_ON;
+    elCard.hidden = false;
+    var mine = cardSh;
+    if (SHARE_ON) stillPNG(cardSh).then(function(b){ cardPNG = b; });
+    if (SHARE_ON) setTimeout(function(){
+      makeGIF(mine, function(p){ if (gifWant && cardSh === mine) cStat.textContent = "Making your GIF… " + Math.round(p*100) + "%"; }).then(function(b){
+        gifBusy = false; if (cardSh !== mine) return; cardGIF = b;
+        if (gifWant){ cStat.textContent = "Your GIF is ready. Tap Share GIF again."; cShare.disabled = false; }
+      });
+    }, 350);
+    setTimeout(function(){ document.getElementById("cardX").focus(); }, 0);
+  }
+  function closeCard(){ if (elCard){ elCard.hidden = true; } if (cPrev) cPrev.hidden = true; cardSh = null; CARD = null; }
+  var cPrev = document.getElementById("cPrev"), cImg = document.getElementById("cImg"), cDl = document.getElementById("cDl"), prevURL = null;
+  function preview(blob, fname, label){
+    if (prevURL) URL.revokeObjectURL(prevURL);
+    prevURL = URL.createObjectURL(blob); cImg.src = prevURL; cDl.href = prevURL; cDl.setAttribute("download", fname);
+    document.getElementById("cPrevT").textContent = label;
+    cPrev.hidden = false; cStat.textContent = "";
+  }
+  /* open the phone's share sheet with the file. This must run straight from the tap, before anything else,
+     or Safari refuses. If the browser has no share sheet, show the picture to save instead. */
+  var lastShare = null;
+  function shareFile(blob, fname, text){
+    var file = null; try { file = new File([blob], fname, { type:blob.type }); } catch(e){ return Promise.reject(e); }
+    if (!navigator.share) return Promise.reject({ name:"NoShare" });
+    var data = { files:[file] }; if (text) data.text = text;
+    try { if (navigator.canShare && !navigator.canShare({ files:[file] })) return Promise.reject({ name:"NoFiles" }); } catch(e){}
+    return navigator.share(data);
+  }
+  function deliver(blob, fname, text, label){
+    lastShare = { blob:blob, fname:fname, text:text };
+    shareFile(blob, fname, text).then(function(){ HAP.done(); cStat.textContent = "Done."; }, function(e){
+      var nm = e && e.name;
+      if (nm === "AbortError") return;
+      preview(blob, fname, label);
+      var again = document.getElementById("cAgain"), why = document.getElementById("cWhy");
+      again.hidden = !navigator.share || nm === "NoFiles";
+      why.textContent = nm === "NotAllowedError" ? "Tap Share to open the share sheet." :
+        (!navigator.share || nm === "NoFiles") ? "This viewer can't open the share sheet. Open the file in Safari or Chrome to share." : "";
+    });
+  }
+  document.getElementById("cAgain").addEventListener("click", function(){
+    if (!lastShare) return;
+    shareFile(lastShare.blob, lastShare.fname, lastShare.text).then(function(){ cPrev.hidden = true; cStat.textContent = "Done."; }, function(e){
+      if (!e || e.name !== "AbortError") document.getElementById("cWhy").textContent = "The share sheet isn't available here. Use Download, or press and hold the picture.";
+    });
+  });
+  document.getElementById("cPrevX").addEventListener("click", function(){ cPrev.hidden = true; });
+  cSave.addEventListener("click", function(){
+    if (!cardSh || !SHARE_ON) return;
+    if (cardPNG){ deliver(cardPNG, cardSh.name + ".png", "", "Your still picture"); HAP.tick(); }
+    else { cStat.textContent = "One moment…"; stillPNG(cardSh).then(function(b){ cardPNG = b; cStat.textContent = "Ready. Tap Save to Photos."; }); }
+  });
+  cShare.addEventListener("click", function(){
+    if (!cardSh || !SHARE_ON) return;
+    if (cardGIF){ deliver(cardGIF, cardSh.name + ".gif", "I took a slow breath with " + (/^[aeiou]/.test(cardSh.name) ? "an " : "a ") + cardSh.name + " today.", "Your GIF"); HAP.tick(); return; }
+    gifWant = true; cShare.disabled = true; cStat.textContent = "Making your GIF…";
+  });
+  document.getElementById("cardX").addEventListener("click", closeCard);
+  elCard.addEventListener("click", function(e){ if (e.target === elCard) closeCard(); });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape" && !elCard.hidden) closeCard(); });
+
+  /* a still picture for the photo roll */
+  function stillPNG(sh){
+    var Z2 = 1080, c = document.createElement("canvas"); c.width = c.height = Z2;
+    var x = c.getContext("2d"), g = x.createLinearGradient(0, 0, 0, Z2);
+    g.addColorStop(0, "#151b3a"); g.addColorStop(0.6, "#2e3a68"); g.addColorStop(1, "#7a6274");
+    x.fillStyle = g; x.fillRect(0, 0, Z2, Z2);
+    drawFigure(x, sh, Z2/2, Z2*0.47, Math.min(Z2*0.62, Z2*0.52/sh.hu), null, null, { lw:6, glow:24, eyes:1 });
+    x.font = 'italic 56px "EB Garamond", Georgia, serif'; x.textAlign = "center"; x.fillStyle = "rgba(255,248,236,0.88)";
+    x.fillText(title(sh.name), Z2/2, Z2*0.89);
+    return new Promise(function(res){ c.toBlob(res, "image/png"); });
+  }
+  /* a looping GIF of the card animation, encoded here on the phone */
+  function makeGIF(sh, onProg){
+    return new Promise(function(res){
+      var SZ = 320, c = document.createElement("canvas"); c.width = c.height = SZ;
+      var x = c.getContext("2d", { willReadFrequently:true }), BG = [21,27,56], FG = [255,241,216], NPAL = 32, pal = [], i;
+      for (i = 0; i < NPAL; i++){ var u = i/(NPAL - 1); pal.push([Math.round(lerp(BG[0], FG[0], u)), Math.round(lerp(BG[1], FG[1], u)), Math.round(lerp(BG[2], FG[2], u))]); }
+      var r = newRun(sh, SZ, SZ), fps = 10, nf = Math.round(runLen(r)*fps), fi = 0, G = gifStart(SZ, SZ, pal);
+      var dx = FG[0] - BG[0], dy = FG[1] - BG[1], dz = FG[2] - BG[2], dd = dx*dx + dy*dy + dz*dz;
+      function step(){
+        var end = Math.min(nf, fi + 5);
+        for (; fi < end; fi++){
+          x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "rgb(" + BG.join(",") + ")"; x.fillRect(0, 0, SZ, SZ);
+          runDraw(x, r, fi ? 1/fps : 0, { lw:3, glow:9 });
+          var d = x.getImageData(0, 0, SZ, SZ).data, idx = new Uint8Array(SZ*SZ);
+          for (var p = 0, q = 0; q < idx.length; q++, p += 4){
+            var t = ((d[p] - BG[0])*dx + (d[p+1] - BG[1])*dy + (d[p+2] - BG[2])*dz)/dd;
+            idx[q] = t <= 0 ? 0 : t >= 1 ? NPAL - 1 : Math.round(t*(NPAL - 1));
+          }
+          gifFrame(G, idx, 100/fps);
+        }
+        if (onProg) onProg(fi/nf);
+        if (fi < nf) setTimeout(step, 0); else res(new Blob([gifEnd(G)], { type:"image/gif" }));
+      }
+      step();
+    });
+  }
+  function gifStart(w, h, pal){
+    var b = [], bits = 5, i;
+    function s(t){ for (var j = 0; j < t.length; j++) b.push(t.charCodeAt(j)); }
+    s("GIF89a"); b.push(w & 255, w >> 8, h & 255, h >> 8, 0x80 | ((bits - 1) << 4) | (bits - 1), 0, 0);
+    for (i = 0; i < (1 << bits); i++){ var c = pal[i] || [0,0,0]; b.push(c[0], c[1], c[2]); }
+    b.push(0x21, 0xFF, 11); s("NETSCAPE2.0"); b.push(3, 1, 0, 0, 0);
+    return { b:b, w:w, h:h, bits:bits };
+  }
+  function gifFrame(G, idx, delay){
+    var b = G.b, data = lzw(idx, G.bits), i, j;
+    b.push(0x21, 0xF9, 4, 0x04, delay & 255, (delay >> 8) & 255, 0, 0);
+    b.push(0x2C, 0, 0, 0, 0, G.w & 255, G.w >> 8, G.h & 255, G.h >> 8, 0, G.bits);
+    for (i = 0; i < data.length; i += 255){ var l = Math.min(255, data.length - i); b.push(l); for (j = 0; j < l; j++) b.push(data[i + j]); }
+    b.push(0);
+  }
+  function gifEnd(G){ G.b.push(0x3B); return new Uint8Array(G.b); }
+  function lzw(idx, mcs){
+    var out = [], cur = 0, shift = 0, clear = 1 << mcs, eoi = clear + 1, next = eoi + 1, size = mcs + 1, table = new Map();
+    function emit(code){ cur |= code << shift; shift += size; while (shift >= 8){ out.push(cur & 255); cur >>>= 8; shift -= 8; } }
+    emit(clear);
+    var pre = idx[0];
+    for (var i = 1; i < idx.length; i++){
+      var k = idx[i], key = (pre << 8) | k, c = table.get(key);
+      if (c !== undefined){ pre = c; continue; }
+      emit(pre);
+      if (next === 4096){ emit(clear); next = eoi + 1; size = mcs + 1; table.clear(); }
+      else { if (next >= (1 << size)) size++; table.set(key, next++); }
+      pre = k;
+    }
+    emit(pre); emit(eoi);
+    if (shift > 0) out.push(cur & 255);
+    return out;
+  }
+
+  /* calm rings: one per finished session, the newest ten, drawn like tree rings */
+  function drawRings(){
+    if (!ringsC) return;
+    var f = fitCanvas(ringsC), rc = ringsC.getContext("2d"), sz = Math.min(f.w, f.h), cx = f.w/2, cy = f.h/2, sc = sz/180;
+    ringGrow = Math.min(1, ringGrow + 1/90);
+    rc.setTransform(f.d, 0, 0, f.d, 0, 0); rc.clearRect(0, 0, f.w, f.h);
+    var R = P.rings.slice(-10), r0 = 9, i, j, rad = [], step = R.length ? (84 - r0)/Math.max(R.length, 6) : 0, acc = r0;
+    for (i = 0; i < R.length; i++){ acc += step; rad.push(acc); }
+    if (R.length){ var last = rad.length - 1, prev = last ? rad[last - 1] : r0; rad[last] = lerp(prev, rad[last], ease(ringGrow)); }
+    function ring(rr, seed){
+      rc.beginPath();
+      for (j = 0; j <= 96; j++){
+        var a = j/96*Math.PI*2, w = 1 + 0.035*Math.sin(3*a + 1.3) + 0.02*Math.sin(5*a + 0.4 + seed*0.3) + 0.008*Math.sin(11*a + seed);
+        var x = cx + Math.cos(a)*rr*w*sc, y = cy + Math.sin(a)*rr*w*sc;
+        if (j) rc.lineTo(x, y); else rc.moveTo(x, y);
+      }
+      rc.closePath();
+    }
+    if (!R.length){ ring(40, 1); rc.setLineDash([2, 4]); rc.lineWidth = 1; rc.strokeStyle = "rgba(236,241,250,0.35)"; rc.stroke(); rc.setLineDash([]); }
+    for (i = R.length - 1; i >= 0; i--){
+      ring(rad[i], i);
+      var newest = i === R.length - 1;
+      rc.fillStyle = newest ? "rgba(255,232,196," + (0.16 + 0.12*(1 - ringGrow)) + ")" : (i % 2 ? "rgba(236,241,250,0.08)" : "rgba(236,241,250,0.15)");
+      rc.fill();
+      rc.lineWidth = Math.max(1, 1.1*sc); rc.strokeStyle = newest ? "rgba(255,236,206,0.85)" : "rgba(236,241,250,0.5)"; rc.stroke();
+    }
+    rc.beginPath(); rc.arc(cx, cy, r0*0.5*sc, 0, Math.PI*2); rc.fillStyle = "rgba(255,236,206,0.9)"; rc.fill();
+  }
+  function uiFrame(dt){
+    if (elAfter && !elAfter.hidden) drawAfter(dt);
+    if (elColl && !elColl.hidden) drawRings();
+    if (elCard && !elCard.hidden) drawCard(dt);
+  }
+  document.getElementById("agBack").addEventListener("click", function(){ restart(); });
+  document.getElementById("agNext").addEventListener("click", function(){ openColl(true); });
+  document.getElementById("colBack").addEventListener("click", function(){ if (cameFromAfter) show(elAfter); else restart(); });
+  document.getElementById("colDone").addEventListener("click", function(){
+    try { window.close(); } catch(e){}
+    setTimeout(function(){ if (!window.closed){ show(null); document.getElementById("bye").hidden = false; uiOpen = true; document.getElementById("snd").hidden = true; } }, 250);
+  });
+  document.getElementById("byeAgain").addEventListener("click", function(){ document.getElementById("bye").hidden = true; restart(); });
+  window.addEventListener("resize", function(){ if (elColl && !elColl.hidden) requestAnimationFrame(drawThumbs); });
+
+  /* ---------- input ---------- */
+  function pos(e){ var r = cv.getBoundingClientRect(); touch.x = e.clientX - r.left; touch.y = e.clientY - r.top; }
+  cv.addEventListener("pointerdown", function(e){
+    pos(e); touch.down = true;
+    touch.grass = S.grass > 0.25 && Math.abs(touch.x - W/2) < 44 && touch.y > H - 88;
+    if (touch.grass){ HAP.tick(); endSession(); } else if (S.phase === "trace") HAP.tick();
+    try { cv.setPointerCapture(e.pointerId); } catch(err){}
+    e.preventDefault();
+  });
+  cv.addEventListener("pointermove", function(e){ if (touch.down) pos(e); });
+  ["pointerup","pointercancel","lostpointercapture"].forEach(function(nm){ cv.addEventListener(nm, function(){ if (nm === "pointerup") HAP.release(); touch.down = false; touch.grass = false; }); });
+  cv.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+  cv.addEventListener("keydown", function(e){ if (e.code === "Space"){ keyHold = true; e.preventDefault(); } });
+  cv.addEventListener("keyup", function(e){ if (e.code === "Space"){ keyHold = false; e.preventDefault(); } });
+  cv.addEventListener("blur", function(){ keyHold = false; });
+
+  function restart(){ closeDash(); if (!playable(P.current)) P.current = "americas"; S = freshS(); skyDrawn = -1; TEL.start(); }
+  function on(id, fn){ var el = document.getElementById(id); if (el) el.addEventListener("click", fn); }
+  on("btnRestart", function(){ closeDash(); restart(); });
+  on("btnSkip", function(){ if (S.phase === "drift" || S.phase === "trace") complete(true); });
+  on("btnDawn", function(){
+    closeDash(); if (S.phase === "end") restart();
+    S.found = S.queue.slice(0, SESSION - 1); S.qi = SESSION - 1; S.shape = S.queue[S.qi]; S.done = SESSION - 1; complete(true);
+  });
+  on("btnSimDone", function(){
+    var id = P.current, t = tracedOf(id), j = 1;
+    for (var i = 0; i < ANIMALS.length && t.length < PER_CAT; i++) if (t.indexOf(ANIMALS[i].name) < 0) t.push(ANIMALS[i].name);
+    while (t.length < PER_CAT) t.push("sim" + (j++));
+    checkDone(id); saveP();
+  });
+  on("btnReset", function(){ P = freshP(); saveP(); closeDash(); restart(); });
+  var rS = document.getElementById("rngStrength"), oS = document.getElementById("outStrength");
+  var rT = document.getElementById("rngTrace"), oT = document.getElementById("outTrace");
+  var rA = document.getElementById("rngTol"), oA = document.getElementById("outTol");
+  if (rS){ var syncS = function(){ strength = +rS.value; if (oS) oS.textContent = strength <= 0.6 ? "slight" : strength <= 1.2 ? "clear" : strength <= 1.7 ? "deep" : "very deep"; }; rS.addEventListener("input", syncS); syncS(); }
+  if (rT){ var syncT = function(){ minShape = +rT.value; if (oT) oT.textContent = minShape + " s a shape" + (minShape === 10 ? " (one breath)" : ""); }; rT.addEventListener("input", syncT); syncT(); }
+  if (rA){ var syncA = function(){ tol = +rA.value; if (oA) oA.textContent = tol + " px" + (tol <= 26 ? " (strict)" : tol >= 50 ? " (loose)" : ""); }; rA.addEventListener("input", syncA); syncA(); }
+
+  /* ---------- no telemetry in this build: nothing is sent anywhere ---------- */
+  var TEL = { on:function(){ return false; }, code:function(){ return null; }, ev:function(){}, flush:function(){}, start:function(){}, end:function(){}, ask:function(){}, dashOpen:function(){}, dashClose:function(){} };
+
+  /* ---------- background music: a soft ambient pad made here in the browser (no files, no licence needed).
+     It breathes with the cloud: the sound opens as you breathe in and settles as you breathe out.
+     One chord per breath (10 s), slow chimes on top. Off by default; the speaker button turns it on. */
+  var MUSIC = (function(){
+    var AC = window.AudioContext || window.webkitAudioContext, ac = null, master = null, filt = null, on = false, started = false;
+    var pref = (function(){ try { return localStorage.getItem("cloudapp.sound") === "on"; } catch(e){ return false; } })();   /* off until the person turns it on */
+    var CHORDS = [[50,57,62,64,69],[47,54,59,62,66],[43,50,55,59,62],[45,52,57,61,64]];   /* D, Bm, G, A (MIDI) */
+    var CHIME = [74,76,78,81,83,86];
+    var ci = -1, voices = [], nextChime = 0;
+    function hz(m){ return 440*Math.pow(2, (m - 69)/12); }
+    function init(){
+      if (ac || !AC) return;
+      ac = new AC();
+      master = ac.createGain(); master.gain.value = 0;
+      filt = ac.createBiquadFilter(); filt.type = "lowpass"; filt.frequency.value = 700; filt.Q.value = 0.4;
+      var verb = ac.createConvolver(), len = ac.sampleRate*3.5, ir = ac.createBuffer(2, len, ac.sampleRate);
+      for (var ch = 0; ch < 2; ch++){ var d = ir.getChannelData(ch); for (var i = 0; i < len; i++) d[i] = (Math.random()*2 - 1)*Math.pow(1 - i/len, 2.6); }
+      verb.buffer = ir;
+      var wet = ac.createGain(); wet.gain.value = 0.55;
+      filt.connect(master); filt.connect(verb); verb.connect(wet); wet.connect(master); master.connect(ac.destination);
+    }
+    function chord(i){
+      var t = ac.currentTime;
+      voices.forEach(function(v){ v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t); v.g.gain.linearRampToValueAtTime(0, t + 3.5); v.o.forEach(function(o){ o.stop(t + 3.7); }); });
+      voices = CHORDS[i].map(function(m, k){
+        var g = ac.createGain(); g.gain.value = 0; g.connect(filt);
+        var o = [-6, 6].map(function(cents){ var x = ac.createOscillator(); x.type = k ? "sine" : "triangle"; x.frequency.value = hz(m); x.detune.value = cents; x.connect(g); x.start(t); return x; });
+        g.gain.linearRampToValueAtTime(k ? 0.05 : 0.07, t + 3.5);
+        return { g:g, o:o };
+      });
+    }
+    function chime(){
+      var t = ac.currentTime, m = CHIME[Math.floor(Math.random()*CHIME.length)];
+      var g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.035, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 4.5);
+      var o = ac.createOscillator(); o.type = "sine"; o.frequency.value = hz(m); o.connect(g); g.connect(master); o.start(t); o.stop(t + 4.6);
+    }
+    function start(){
+      if (!pref || !AC) return;
+      init(); if (ac.state === "suspended") ac.resume();
+      on = true; started = true;
+      master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(master.gain.value, ac.currentTime);
+      master.gain.linearRampToValueAtTime(0.9, ac.currentTime + 4);
+    }
+    function stop(){
+      if (!ac) return; on = false;
+      master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(master.gain.value, ac.currentTime);
+      master.gain.linearRampToValueAtTime(0, ac.currentTime + 1.2);
+    }
+    /* called every frame with the breath (0 empty, 1 full) and the breath count */
+    function tick(fill, cycle){
+      if (!ac || !on) return;
+      var i = ((cycle % CHORDS.length) + CHORDS.length) % CHORDS.length;
+      if (i !== ci){ ci = i; chord(i); }
+      filt.frequency.setTargetAtTime(500 + 1300*fill, ac.currentTime, 0.25);
+      if (ac.currentTime > nextChime){ if (nextChime) chime(); nextChime = ac.currentTime + 5 + Math.random()*6; }
+    }
+    function toggle(){
+      pref = !pref; try { localStorage.setItem("cloudapp.sound", pref ? "on" : "off"); } catch(e){}
+      if (pref) start(); else stop();
+      return pref;
+    }
+    document.addEventListener("visibilitychange", function(){ if (!ac) return; if (document.hidden) ac.suspend(); else if (on) ac.resume(); });
+    return { start:start, tick:tick, toggle:toggle, get pref(){ return pref; }, get started(){ return started; } };
+  })();
+  var sndBtn = document.getElementById("snd");
+  function sndIcon(){
+    sndBtn.setAttribute("aria-pressed", MUSIC.pref ? "true" : "false");
+    sndBtn.setAttribute("aria-label", MUSIC.pref ? "Turn music off" : "Turn music on");
+    sndBtn.innerHTML = MUSIC.pref
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+  }
+  sndIcon();
+  sndBtn.addEventListener("click", function(e){ e.stopPropagation(); MUSIC.toggle(); sndIcon(); });
+  /* browsers only allow sound after a tap, so the music starts on the first one */
+  document.addEventListener("pointerdown", function first(){ if (!MUSIC.started) MUSIC.start(); }, true);
+
+  /* ---------- boot ---------- */
+  ANIMALS = (window.ANIMAL_DATA || []).map(buildAnimal);
+  if (!ANIMALS.length) return;
+  if (!playable(P.current)) P.current = "americas";
+  S = freshS();
+  TEL.start();
+  resize();
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(cv); else window.addEventListener("resize", resize);
+  var visible = true, last = 0;
+  if (window.IntersectionObserver) new IntersectionObserver(function(en){ visible = en[0].isIntersecting; }).observe(cv);
+  function loop(ts){
+    var dt = last ? Math.min(0.05, (ts-last)/1000) : 0.016; last = ts;
+    if (visible && !document.hidden){ if (uiOpen || (elCard && !elCard.hidden)) uiFrame(dt); else frame(dt*speed); }
+    MUSIC.tick(lung(S.bt - Math.floor(S.bt/CYC)*CYC), Math.floor(S.bt/CYC));
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  window.__cloud = {
+    get state(){ return S; }, tel:TEL, get progress(){ return P; }, setSpeed:function(v){ speed = v; }, hold:function(v){ keyHold = !!v; },
+    edge:function(i){ return [OX[i], OY[i]]; }, NP:NP, openAfter:openAfter, openColl:openColl, openCard:openCard, makeGIF:makeGIF, stillPNG:stillPNG, animal:byName, get uiOpen(){ return uiOpen; },
+    animals:function(){ return ANIMALS.map(function(a){ return a.name; }); },
+    setShape:function(name){ for (var i = 0; i < ANIMALS.length; i++) if (ANIMALS[i].name === name){ S.queue[S.qi] = i; S.shape = i; S.phase = "trace"; S.t = 0; S.prog = 0; S.target = 0; S.pf = S.pb = S.tf = S.tb = 0; } },
+    get breath(){ return lung(S.bt - Math.floor(S.bt/CYC)*CYC); },
+    play:function(name, t){ this.setShape(name); complete(true); while (S.t < t) frame(1/60); },
+    parade:function(t){ S.found = ANIMALS.map(function(a, i){ return i; }).slice(0, 6); S.done = 6; endSession(); while (S.t < t) frame(1/60); },
+    bench:function(nf){ var t = performance.now(); for (var i = 0; i < nf; i++) frame(1/60); return (performance.now()-t)/nf; }
+  };
+})();
+</script>
+<script>
+(function(){ if (navigator.wakeLock) { try { navigator.wakeLock.request("screen").catch(function(){}); } catch(e){} } })();
+</script>
+
+</body></html>
